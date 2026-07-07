@@ -1,0 +1,432 @@
+-- Roadmap tables — the meta-layer that tracks what the ERP platform
+-- itself has built, is building, and still needs to build.
+--
+-- This is the data behind /admin/roadmap. It's tenant-scoped for
+-- consistency with every other table even though the roadmap describes
+-- what's in the CODE (not the tenant's data) — each tenant still gets
+-- its own copy so customers can see their deployment's feature status
+-- without exposing other tenants' internal state.
+--
+-- Seeded with the full current build snapshot: foundation, masters,
+-- purchasing, AP, AR (planned), inventory (partial + expansion), logistics
+-- (planned), AI (partial), reporting (planned), payroll (planned).
+
+-- 1. roadmap_modules — one row per buildable module / feature
+CREATE TABLE IF NOT EXISTS roadmap_modules (
+  id             SERIAL PRIMARY KEY,
+  tenant_id      UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+  section        VARCHAR(40) NOT NULL,
+  slug           VARCHAR(80) NOT NULL,
+  name           VARCHAR(120) NOT NULL,
+  description    TEXT,
+  status         VARCHAR(20) NOT NULL DEFAULT 'planned',
+  owner          VARCHAR(40),
+  admin_path     VARCHAR(200),
+  ai_status      VARCHAR(20) NOT NULL DEFAULT 'none',
+  ai_notes       TEXT,
+  scope_notes    TEXT,
+  sort_order     INTEGER NOT NULL DEFAULT 0,
+  started_at     TIMESTAMPTZ,
+  completed_at   TIMESTAMPTZ,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (tenant_id, slug)
+);
+
+CREATE INDEX IF NOT EXISTS idx_roadmap_modules_tenant_section ON roadmap_modules(tenant_id, section);
+CREATE INDEX IF NOT EXISTS idx_roadmap_modules_tenant_status  ON roadmap_modules(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_roadmap_modules_tenant_sort    ON roadmap_modules(tenant_id, section, sort_order);
+
+-- 2. roadmap_tasks — punch-list items attached to a module (or standalone)
+CREATE TABLE IF NOT EXISTS roadmap_tasks (
+  id             SERIAL PRIMARY KEY,
+  tenant_id      UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+  module_id      INTEGER REFERENCES roadmap_modules(id) ON DELETE CASCADE,
+  title          VARCHAR(200) NOT NULL,
+  description    TEXT,
+  status         VARCHAR(20) NOT NULL DEFAULT 'todo',
+  priority       VARCHAR(10) NOT NULL DEFAULT 'medium',
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  completed_at   TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_roadmap_tasks_tenant_module ON roadmap_tasks(tenant_id, module_id);
+CREATE INDEX IF NOT EXISTS idx_roadmap_tasks_tenant_status ON roadmap_tasks(tenant_id, status);
+
+-- 3. Seed the roadmap for Cummin.
+-- Statuses: built | in_progress | planned | blocked | deferred
+-- AI statuses: wired | partial | planned | none
+-- Owners: justin | claude | both | external
+
+INSERT INTO roadmap_modules (tenant_id, section, slug, name, description, status, owner, admin_path, ai_status, ai_notes, scope_notes, sort_order)
+SELECT t.id, s.section, s.slug, s.name, s.description, s.status, s.owner, s.admin_path, s.ai_status, s.ai_notes, s.scope_notes, s.sort_order
+FROM tenants t
+CROSS JOIN (VALUES
+  -- ====================================================================
+  -- FOUNDATION
+  -- ====================================================================
+  ('foundation', 'multi-tenant', 'Multi-tenant foundation',
+   'Tenants, tenant_users, tenant_modules, tenant context resolution, module gating.',
+   'built', 'claude', '/admin/sync', 'none', NULL,
+   'Backbone for all other modules. Any query on a tenant table must filter by tenant_id — enforced by the tquery helper.',
+   10),
+  ('foundation', 'general-ledger', 'General Ledger',
+   'Chart of Accounts, accounting periods, journal entries, journal entry lines, GL balances.',
+   'built', 'claude', NULL, 'planned',
+   'Drafts for adjusting entries; natural-language lookup of account balances.',
+   'Double-entry core. Every document that posts uses postJournalEntry() which validates balance and resolves period.',
+   20),
+  ('foundation', 'gl-viewer', 'Journal Entry Viewer',
+   'Read-only UI for inspecting posted journal entries (debit/credit lines, linked docs).',
+   'planned', 'claude', NULL, 'none', NULL,
+   'Needed so receipts/bills can link out to their JEs. Also a trial balance and GL drill-down view.',
+   30),
+  ('foundation', 'auth-session', 'Auth + session + tenant context',
+   'Login mints tenantId, /api/auth/session exposes active tenant.',
+   'built', 'claude', '/admin/users', 'none', NULL,
+   'Existing cookie session augmented with tenantId; getTenantContext() resolves on every request.',
+   40),
+
+  -- ====================================================================
+  -- MASTERS
+  -- ====================================================================
+  ('masters', 'items', 'Items',
+   'Item master with costing, shipping (TSV, packaging, weight, truck capacities), GL account defaults, landed cost allocation method.',
+   'built', 'claude', '/admin/items', 'planned',
+   'AI should suggest category, UOM, weight from item name; bulk-import from PDF catalog; flag duplicates.',
+   '766 items imported from legacy sales_by_item. Shipping/UOM fields still mostly null — populate as needed.',
+   100),
+  ('masters', 'vendors', 'Vendors',
+   'Vendor master with address, 1099/W9/insurance compliance, payment terms, GL default accounts.',
+   'built', 'claude', '/admin/vendors', 'planned',
+   'AI extracts vendor info from email signatures, W9 PDFs, certificates of insurance.',
+   NULL,
+   110),
+  ('masters', 'customers', 'Customers',
+   'Customer master with bill-to, credit limit, payment terms, GL default accounts.',
+   'built', 'claude', '/admin/customers', 'planned',
+   'AI deduplicates customers, infers customer_type, pulls details from inbound emails.',
+   NULL,
+   120),
+  ('masters', 'locations', 'Locations',
+   'Physical sites: warehouses, yards, offices, job sites. With lat/lng for routing.',
+   'built', 'claude', '/admin/locations', 'none', NULL,
+   NULL,
+   130),
+  ('masters', 'uom', 'Units of Measure',
+   'First-class UOM table + per-item UOM conversions (sales UOM vs base UOM vs pallet UOM).',
+   'planned', 'claude', NULL, 'planned',
+   'AI suggests UOM conversions from item descriptions.',
+   'Critical for accurate inventory, COGS, and pallet math. Currently UOM is a string on items — needs a real table so conversions are centralized.',
+   140),
+  ('masters', 'ecommerce-customers', 'Ecommerce customers (bridge)',
+   'Sync bridge from nextjs-boilerplate customers into the new customers table.',
+   'planned', 'both', NULL, 'none', NULL,
+   'Existing ecommerce site creates customers. During transition we need a one-way sync into ERP. Eventually ecommerce writes to ERP directly.',
+   150),
+
+  -- ====================================================================
+  -- PURCHASING + AP
+  -- ====================================================================
+  ('purchasing-ap', 'purchase-orders', 'Purchase Orders',
+   'PO header + lines, approval workflow, vendor address snapshot, auto-numbering PO-NNNNN.',
+   'built', 'claude', '/admin/purchase-orders', 'planned',
+   'AI parses vendor quote emails → PO draft; flags pricing anomalies vs historical average.',
+   NULL,
+   200),
+  ('purchasing-ap', 'item-receipts', 'Item Receipts (with landed cost)',
+   'Receive-against-PO with optional landed cost rows, allocation by weight/qty/value, posts JE: Dr Inventory / Cr GR-IR / Cr Landed Cost Accrual.',
+   'built', 'claude', '/admin/item-receipts', 'planned',
+   'AI parses scanned BOL / packing slip → receipt draft with qty pre-filled.',
+   'Closes Cummin freight-to-676 leak: freight now capitalizes into inventory cost via Landed Cost Accrual (2016).',
+   210),
+  ('purchasing-ap', 'vendor-bills', 'Vendor Bills (3-way match)',
+   'Bill creation with 3-way match against receipt lines + landed cost rows, price variance → PPV, posts JE clearing GR-IR and Landed Cost Accrual.',
+   'built', 'claude', '/admin/vendor-bills', 'planned',
+   'AI parses vendor invoice PDF → bill draft with 3-way match pre-checked and variance highlighted.',
+   NULL,
+   220),
+  ('purchasing-ap', 'bill-payments', 'Bill Payments',
+   'Pay one or many bills, multiple payment methods (check, ACH, wire, credit card), posts JE: Dr AP / Cr Bank.',
+   'planned', 'claude', NULL, 'planned',
+   'AI reconciles bank feed → payment suggestions; matches inbound Mercury ACH confirmations to bills.',
+   'Mercury API integration for ACH execution (per memory: Mercury stays as payment rail during transition).',
+   230),
+  ('purchasing-ap', 'ap-aging', 'AP Aging',
+   'Open bills grouped by age bucket (current, 1-30, 31-60, 61-90, 90+).',
+   'planned', 'claude', NULL, 'planned',
+   'AI prioritizes payment runs by discount deadlines and vendor leverage.',
+   NULL,
+   240),
+  ('purchasing-ap', 'po-receive-bill-void', 'Voids and reversals',
+   'Void posted receipts, void posted bills — each creates a reversing JE.',
+   'planned', 'claude', NULL, 'none', NULL,
+   'Needed before any of this hits real users. Currently posted docs are immutable.',
+   250),
+
+  -- ====================================================================
+  -- AR + SALES
+  -- ====================================================================
+  ('sales-ar', 'sales-orders', 'Sales Orders',
+   'SO header + lines, customer selection, ship-to snapshot, approval workflow, status machine.',
+   'planned', 'claude', NULL, 'planned',
+   'AI parses inbound customer emails / calls → SO draft. AI suggests substitutions when an item is out.',
+   'NOTE: Ecommerce side (nextjs-boilerplate) already creates SOs. We need to decide: ERP absorbs ecommerce SOs via sync, or ecommerce writes directly to ERP. Most likely: sync during transition, cut over later.',
+   300),
+  ('sales-ar', 'delivery-stops', 'Delivery Stops (Item Fulfillments)',
+   'Stops created from SOs (1 SO → N stops based on truck capacity). Mirrors NetSuite Item Fulfillments. Ties into routing, driver app, loader workflow.',
+   'planned', 'claude', NULL, 'planned',
+   'AI parses delivery notes for time windows + access instructions (scheduled job). AI optimizes stop sequencing and route clustering.',
+   'Port the AG_UE_Stops_on_SO algorithm: TSV-based truck class selection (SA ≤144 / TA / FB 45999), multi-line flatbed consolidation, pallet qty calculation. Feeds into logistics module.',
+   310),
+  ('sales-ar', 'ar-invoices', 'AR Invoices / Sales Receipts',
+   'Invoice creation from delivered SO lines (terms) or sales receipts (immediate). Posts JE: Dr AR / Cr Revenue; COGS / Inventory at delivery time.',
+   'planned', 'claude', NULL, 'planned',
+   'AI generates invoice from delivery photos + driver confirmation; auto-emails to customer.',
+   NULL,
+   320),
+  ('sales-ar', 'customer-payments', 'Customer Payments',
+   'Apply payments to open invoices, multiple methods, posts JE: Dr Bank / Cr AR.',
+   'planned', 'claude', NULL, 'planned',
+   'AI matches bank deposits to invoices; reconciles Helcim card transactions.',
+   NULL,
+   330),
+  ('sales-ar', 'ar-aging', 'AR Aging + statements',
+   'Open invoices by age; monthly customer statements.',
+   'planned', 'claude', NULL, 'planned',
+   'AI drafts collection emails with context-aware tone per customer.',
+   NULL,
+   340),
+  ('sales-ar', 'ecommerce-so-bridge', 'Ecommerce SO bridge',
+   'Sync bridge: nextjs-boilerplate orders table → new sales_orders table.',
+   'planned', 'both', NULL, 'none', NULL,
+   'Existing ecommerce SOs flow into the new ERP via this bridge during transition. After cutover, ecommerce writes directly.',
+   350),
+
+  -- ====================================================================
+  -- INVENTORY
+  -- ====================================================================
+  ('inventory', 'inventory-ledger', 'Inventory Ledger (movements)',
+   'One row per in/out: receipts add, fulfillment subtracts, adjustments balance. Backbone of on-hand + COGS.',
+   'planned', 'claude', NULL, 'none', NULL,
+   'Populated automatically when receipts post (credit GR-IR and debit Inventory means the ledger already has the data; just need to derive the row). Ties COGS into the GL.',
+   400),
+  ('inventory', 'inventory-on-hand', 'On-hand by location',
+   'Aggregated view: qty on-hand + value by item + location + lot.',
+   'planned', 'claude', NULL, 'planned',
+   'AI alerts when on-hand is below reorder point or trending to stockout.',
+   NULL,
+   410),
+  ('inventory', 'cycle-counts', 'Cycle Counts + Adjustments',
+   'Physical counts per location, variance posting as inventory adjustments (Dr/Cr Inventory vs Inventory Variance account).',
+   'planned', 'claude', NULL, 'planned',
+   'AI assigns count cadence by ABC class; AI reviews variance reasons.',
+   NULL,
+   420),
+  ('inventory', 'assemblies', 'Assemblies + Bill of Materials',
+   'Assembled items with BOMs. Build transactions consume components and produce finished goods.',
+   'planned', 'claude', NULL, 'planned',
+   'AI suggests BOM from assembly history; AI flags cost drift.',
+   'Needed for the production side — mulch blends, sand/soil mixes, pallet repackaging.',
+   430),
+  ('inventory', 'work-orders', 'Work Orders / Production',
+   'Production runs against assemblies. Tracks labor and overhead absorption.',
+   'planned', 'claude', NULL, 'planned',
+   'AI schedules production based on open SOs and on-hand levels.',
+   NULL,
+   440),
+  ('inventory', 'inventory-reports', 'Inventory Reports',
+   'Aging, turnover, slow-moving, valuation, margin by item.',
+   'planned', 'claude', NULL, 'planned',
+   'AI surfaces dead stock, reorder suggestions, and optimal pricing per item.',
+   NULL,
+   450),
+
+  -- ====================================================================
+  -- LOGISTICS (the big one)
+  -- ====================================================================
+  ('logistics', 'truck-types', 'Truck Types + Capacity',
+   'Truck type master: SA, TA, FB with TSV capacity, default load/unload time, driver requirements. Seed from existing data.',
+   'planned', 'claude', NULL, 'none', NULL,
+   'Parameterizes the hard-coded values from AG_UE_Stops_on_SO (SA→TA breakpoint 144, dump cap 312, flatbed cap 45999).',
+   500),
+  ('logistics', 'zones', 'Zones + Polygons + Traffic Awareness',
+   'Zone records with polygon coordinates, traffic awareness, lead time. Point-in-polygon matching at SO save time.',
+   'planned', 'claude', NULL, 'planned',
+   'AI optimizes zone boundaries based on historical delivery times.',
+   'Seed from LLSPolyCoordinatesResults989.csv.',
+   510),
+  ('logistics', 'routes', 'Routes + Clustering',
+   'Daily routes with clustered stops (K-means by lat/lng + capacity constraint). Google Directions API for sequencing.',
+   'planned', 'claude', NULL, 'planned',
+   'AI replaces K-means with an end-to-end learned router.',
+   NULL,
+   520),
+  ('logistics', 'truck-shifts', 'Truck Shifts + Daily Assignment',
+   'Per-day truck availability, driver assignment, working minutes cap.',
+   'planned', 'claude', NULL, 'none', NULL,
+   NULL,
+   530),
+  ('logistics', 'driver-app', 'Driver App (PWA)',
+   'Mobile driver flow: stops for today, call customer, on-my-way SMS, photo upload, mark shipped.',
+   'planned', 'claude', NULL, 'planned',
+   'AI-drafted customer SMS with context (time window, access notes, late alert). AI parses delivery photos for damage/completeness.',
+   'Port from delivery_schedule_v15_twilio_complete.js. Twilio for SMS.',
+   540),
+  ('logistics', 'loader-app', 'Loader App + Flatbed Loading',
+   'Yard loading flow, multi-stop load consolidation, loader confirmation.',
+   'planned', 'claude', NULL, 'planned',
+   'AI suggests optimal loading order to minimize unloading time at delivery.',
+   'Port from flatbed_loading_operations (7).js.',
+   550),
+  ('logistics', 'geotagging', 'Geotagging (Google APIs)',
+   'Geocode addresses, distance matrix, directions with waypoint optimization.',
+   'planned', 'claude', NULL, 'none', NULL,
+   NULL,
+   560),
+  ('logistics', 'dispatch-dashboard', 'Dispatcher Dashboard',
+   'Unified view of today''s stops, truck utilization, on-time risk.',
+   'planned', 'claude', NULL, 'planned',
+   'AI surfaces dispatch exceptions: overcapacity, unassigned stops, late risks.',
+   NULL,
+   570),
+
+  -- ====================================================================
+  -- REPORTING + FINANCIAL STATEMENTS
+  -- ====================================================================
+  ('reporting', 'trial-balance', 'Trial Balance',
+   'All GL accounts with opening / debit / credit / closing for a date range.',
+   'planned', 'claude', NULL, 'none', NULL,
+   NULL,
+   600),
+  ('reporting', 'pl-statement', 'P&L / Income Statement',
+   'Revenue − COGS − operating expenses by period with prior-period comparison.',
+   'planned', 'claude', NULL, 'planned',
+   'AI writes narrative commentary on variances and trends.',
+   'CFO dashboard exists (legacy) — needs port to the new GL.',
+   610),
+  ('reporting', 'balance-sheet', 'Balance Sheet',
+   'Assets / Liabilities / Equity at a point in time.',
+   'planned', 'claude', NULL, 'planned',
+   'AI flags unusual balances and reconciling items.',
+   NULL,
+   620),
+  ('reporting', 'cash-flow', 'Cash Flow Statement',
+   'Operating / investing / financing activities.',
+   'planned', 'claude', NULL, 'planned',
+   'AI projects cash position 30/60/90 days out.',
+   NULL,
+   630),
+  ('reporting', 'gross-margin', 'Gross Margin by Item/Customer/Zone',
+   'Item-level margin including landed cost, fulfillment cost, and discounts.',
+   'planned', 'claude', NULL, 'planned',
+   'AI surfaces margin leakage: underpriced items, excessive freight, unprofitable zones.',
+   'Requires inventory ledger + SO/invoice module to be in place.',
+   640),
+
+  -- ====================================================================
+  -- AI NATIVE FEATURES (cross-cutting)
+  -- ====================================================================
+  ('ai-native', 'cao-agent', 'CAO Agent (back-office agent)',
+   'Tool-using agent wrapping every ERP admin API. Answers natural-language questions, drafts documents, executes approved actions.',
+   'in_progress', 'justin', '/admin/agent', 'wired',
+   'This IS the AI surface. Every module must expose clean tools the agent can call.',
+   'Justin is building this in parallel. Each new ERP module should ship with agent tools.',
+   700),
+  ('ai-native', 'ai-usage-tracking', 'AI Usage Tracking',
+   'Per-tenant Anthropic API usage with cost attribution by feature, model, and user.',
+   'built', 'justin', '/admin/ai-usage', 'none', NULL,
+   'Prereq for billing AI usage back to tenants.',
+   710),
+  ('ai-native', 'document-ingest', 'Document Ingestion',
+   'Unified AI pipeline: upload PDF/image/email → extracted structured data → draft document (PO, receipt, bill, SO, vendor record).',
+   'planned', 'claude', NULL, 'planned',
+   'Core to "AI woven throughout" — every form should have an "upload doc" path.',
+   NULL,
+   720),
+  ('ai-native', 'email-inbox', 'AI Email Inbox',
+   'Classify inbound emails, draft replies, link to customer/vendor, create tasks.',
+   'in_progress', 'justin', '/command-center/email', 'wired',
+   'Legacy email inbox exists in command center. Needs port to new tenant-scoped model.',
+   NULL,
+   730),
+  ('ai-native', 'semantic-search', 'Semantic Search',
+   'Cross-document search: "show me all bills from Luck Stone for crushed stone last quarter" — hit items, POs, receipts, bills at once.',
+   'planned', 'claude', NULL, 'planned',
+   'Embeddings stored per document; pgvector or external vector store.',
+   NULL,
+   740),
+  ('ai-native', 'approval-suggestions', 'Approval Suggestions',
+   'AI reviews pending POs / bills / invoices, flags issues, suggests approve/hold.',
+   'planned', 'claude', NULL, 'planned',
+   NULL,
+   NULL,
+   750),
+
+  -- ====================================================================
+  -- INTEGRATIONS
+  -- ====================================================================
+  ('integrations', 'netsuite-sync', 'NetSuite Sync (legacy)',
+   'Inbound sync from NetSuite into legacy tables (sales_by_item, general_ledger, …). Source of truth during transition.',
+   'built', 'justin', '/admin/sync', 'none', NULL,
+   'Stays in place until each module is cut over to source-of-truth status.',
+   800),
+  ('integrations', 'mercury-ach', 'Mercury ACH',
+   'Bank API integration for vendor ACH payment execution.',
+   'planned', 'justin', NULL, 'none', NULL,
+   'Per memory: South State stays primary bank; Mercury is payment rail. Integrate with bill-payments module.',
+   810),
+  ('integrations', 'helcim-cards', 'Helcim Card Payments',
+   'Customer card processing for AR receipts.',
+   'planned', 'justin', NULL, 'none', NULL,
+   'Existing ecommerce uses Helcim. Bridge to ERP customer payments.',
+   820),
+  ('integrations', 'google-maps', 'Google Maps (Geocoding + Directions + Distance Matrix)',
+   'Address geocoding, route waypoint optimization, drive time estimates.',
+   'planned', 'claude', NULL, 'none', NULL,
+   'Needed by logistics module.',
+   830),
+  ('integrations', 'twilio-sms', 'Twilio SMS',
+   'Driver app SMS (on-my-way, delivery confirmation, two-way replies).',
+   'planned', 'claude', NULL, 'none', NULL,
+   'Port from delivery_schedule_v15_twilio_complete.js.',
+   840),
+
+  -- ====================================================================
+  -- PAYROLL
+  -- ====================================================================
+  ('payroll', 'time-tracking', 'Time Tracking',
+   'Employee clock in/out, job costing, overtime rules.',
+   'planned', 'claude', NULL, 'planned',
+   'AI classifies time entries from free-text descriptions.',
+   NULL,
+   900),
+  ('payroll', 'paycheck-gen', 'Paycheck Generation',
+   'Pay runs, tax calculations, deduction management, JE to GL.',
+   'planned', 'external', NULL, 'none', NULL,
+   'Likely stays with Justworks / Gusto for compliance; ERP just consumes the journal entries.',
+   910),
+
+  -- ====================================================================
+  -- PLATFORM META
+  -- ====================================================================
+  ('platform', 'roadmap', 'Roadmap dashboard',
+   'This page. Tracks what''s built, in progress, and planned across the entire ERP platform.',
+   'built', 'claude', '/admin/roadmap', 'none', NULL,
+   NULL,
+   1000),
+  ('platform', 'launch-checklist', 'Launch Checklist (per-client)',
+   'Canonical go-live checklist per tenant. Separate from the platform roadmap.',
+   'planned', 'claude', NULL, 'planned',
+   'AI reviews checklist completeness and surfaces risks before launch.',
+   'Source of truth is playbook/processes/going-live.md.',
+   1010),
+  ('platform', 'tenant-provisioning', 'Tenant Provisioning',
+   'Create a new tenant with seeded COA, default accounts, default locations, initial users.',
+   'planned', 'claude', NULL, 'none', NULL,
+   'Needed before we can sell the platform to a second customer.',
+   1020)
+) AS s(section, slug, name, description, status, owner, admin_path, ai_status, ai_notes, scope_notes, sort_order)
+WHERE t.slug = 'cummin'
+ON CONFLICT (tenant_id, slug) DO NOTHING

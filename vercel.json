@@ -1,0 +1,36 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/sync",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/sync",
+      "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/bank-feeds/plaid/sync",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/daily-approvals",
+      "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/cron/daily-approvals",
+      "schedule": "0 17 * * *"
+    },
+    {
+      "path": "/api/cron/workforce-behavior",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/pto-anniversary-reset",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/auto-schedule",
+      "schedule": "0 8 * * *"
+    }
+  ]
+}

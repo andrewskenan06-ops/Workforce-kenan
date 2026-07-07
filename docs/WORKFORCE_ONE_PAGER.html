@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Workforce Platform · Cummin Landscape Supply</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Cabin+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#0082ca; --green:#00ce7c; --green-dark:#00b86e;
+    --navy:#023F62; --navy-dark:#012d47;
+    --gray:#aeb1b4; --gray-soft:#f0f2f5;
+    --black:#101820; --white:#ffffff; --sale:#ef4444;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;padding:0;background:var(--gray-soft);color:var(--black);font-family:'Cabin','Arial','Helvetica',sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{color:var(--green)}
+
+  .page{max-width:1280px;margin:0 auto;padding:0 16px 56px}
+
+  /* ── Sticky nav ─────────────────────────────────────── */
+  .topnav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.95);backdrop-filter:saturate(180%) blur(12px);
+    border-bottom:1px solid #e5eaf0;
+    display:flex;align-items:center;gap:14px;padding:10px 24px;
+  }
+  .topnav .nav-brand{font-family:'Cabin Condensed',Cabin,sans-serif;font-weight:700;font-size:14px;letter-spacing:-.01em;color:var(--navy);display:flex;align-items:center;gap:8px}
+  .topnav .nav-brand::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(0,206,124,.18)}
+  .topnav .spacer{flex:1}
+  .topnav a.link{color:var(--navy);font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;letter-spacing:.02em}
+  .topnav a.link:hover{background:var(--gray-soft);color:var(--green-dark)}
+  .topnav a.link.cta{background:var(--green);color:#fff}
+  .topnav a.link.cta:hover{background:var(--green-dark);color:#fff}
+
+  /* ── Hero ──────────────────────────────────────────── */
+  header.hero{
+    background:linear-gradient(135deg,var(--navy) 0%,#03567f 65%,var(--blue) 100%);
+    color:#fff;border-radius:0 0 24px 24px;padding:36px 40px 40px;margin-bottom:32px;
+    position:relative;overflow:hidden;
+  }
+  header.hero.compact{padding:28px 40px 32px;margin-top:32px;border-radius:24px}
+  header.hero::before{
+    content:"";position:absolute;inset:auto -120px -160px auto;
+    width:520px;height:520px;border-radius:50%;
+    background:radial-gradient(circle, rgba(0,206,124,.18) 0%, rgba(0,206,124,0) 70%);
+    pointer-events:none;
+  }
+  .top-row{display:flex;align-items:center;gap:16px;margin-bottom:24px;position:relative}
+  .top-row img.logo{height:48px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))}
+  .top-row .brand-name{font-family:'Cabin Condensed',Cabin,sans-serif;font-weight:700;letter-spacing:-.02em;font-size:18px;opacity:.95}
+  .top-row .doc-label{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);background:rgba(255,255,255,.08);border:1px solid rgba(0,206,124,.35);padding:6px 14px;border-radius:999px;backdrop-filter:blur(8px)}
+
+  .kicker{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:8px}
+  h1.title{font-family:'Cabin Condensed',Cabin,sans-serif;font-weight:700;letter-spacing:-.025em;font-size:clamp(36px,5vw,56px);line-height:1.05;margin:0 0 14px}
+  header.hero.compact h1.title{font-size:clamp(30px,4.6vw,46px);margin:0 0 8px}
+  .lede{font-size:clamp(16px,1.6vw,19px);max-width:900px;color:rgba(255,255,255,.92);font-weight:500;line-height:1.5}
+  .lede em{font-style:normal;color:var(--green);font-weight:700}
+
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .meta-row .chip{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:6px}
+  .meta-row .chip strong{color:var(--green)}
+
+  /* ── Section base ───────────────────────────────────── */
+  section{background:#fff;border-radius:16px;padding:28px 32px;margin-bottom:24px;box-shadow:0 1px 0 rgba(2,63,98,.06),0 4px 18px rgba(2,63,98,.04);scroll-margin-top:72px}
+  section h2{font-family:'Cabin Condensed',Cabin,sans-serif;font-weight:700;letter-spacing:-.02em;font-size:clamp(22px,2.4vw,30px);margin:4px 0 18px;color:var(--navy)}
+  section h3{font-family:Cabin,sans-serif;font-weight:700;font-size:16px;margin:14px 0 8px;color:var(--navy)}
+  p{margin:0 0 12px}
+
+  .sec-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .sec-num{
+    width:30px;height:30px;border-radius:8px;background:var(--navy);color:#fff;
+    display:grid;place-items:center;font-family:'Cabin Condensed',Cabin,sans-serif;font-weight:700;font-size:14px;
+  }
+
+  /* ── Daily loop ─────────────────────────────────────── */
+  .loop{
+    background:linear-gradient(180deg,#fff 0%,#f7fafc 100%);
+    border:1px solid #e5eaf0;border-radius:16px;padding:24px;
+    display:grid;grid-template-columns:repeat(6,1fr);gap:10px;
+  }
+  .loop .step{
+    background:#fff;border:1px solid #e5eaf0;border-radius:12px;padding:14px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-height:96px;
+  }
+  .loop .step .num{
+    width:24px;height:24px;border-radius:999px;background:var(--green);color:#fff;
+    font-weight:700;font-size:12px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,206,124,.35)
+  }
+  .loop .step .lbl{font-size:13px;font-weight:700;color:var(--navy);line-height:1.2}
+  .loop .step .sub{font-size:11px;color:#5a6470;line-height:1.3}
+  .loop-note{margin-top:14px;font-size:13px;color:#5a6470;text-align:center}
+  .loop-note strong{color:var(--navy)}
+
+  /* ── Roles ──────────────────────────────────────────── */
+  .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .role{
+    border:1px solid #e5eaf0;border-radius:16px;padding:20px;background:#fff;
+    display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden
+  }
+  .role::before{content:"";position:absolute;top:0;left:0;right:0;height:4px}
+  .role.employee::before{background:var(--green)}
+  .role.manager::before{background:var(--blue)}
+  .role.ai::before{background:var(--navy)}
+  .role .role-tag{font-size:10px;letter-spacing:.14em;font-weight:700;text-transform:uppercase;color:#5a6470}
+  .role h3{margin-top:0}
+  .role ul{margin:0;padding-left:18px}
+  .role li{margin-bottom:6px;font-size:14px}
+
+  /* ── Devices ────────────────────────────────────────── */
+  .devices{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .device{
+    border:1px solid #e5eaf0;border-radius:16px;padding:18px;background:#fff;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .device .icon{
+    width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+    background:var(--gray-soft);color:var(--navy);margin-bottom:4px
+  }
+  .device.kiosk .icon{background:rgba(0,206,124,.12);color:var(--green-dark)}
+  .device.phone .icon{background:rgba(0,130,202,.12);color:var(--blue)}
+  .device.desktop .icon{background:rgba(2,63,98,.10);color:var(--navy)}
+  .device.sms .icon{background:rgba(239,68,68,.10);color:var(--sale)}
+  .device .icon svg{width:24px;height:24px}
+  .device h3{margin:0;font-size:15px}
+  .device .who{font-size:11px;letter-spacing:.14em;font-weight:700;text-transform:uppercase;color:#5a6470}
+  .device p{margin:0;font-size:13px;color:#3a4350;line-height:1.45}
+
+  /* ── Shipped + Roadmap ──────────────────────────────── */
+  .shipped{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+  .pill{
+    background:var(--gray-soft);border:1px solid #e5eaf0;border-radius:999px;
+    padding:8px 14px;font-size:13px;font-weight:600;color:var(--navy);text-align:center;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(0,206,124,.18)}
+
+  .roadmap{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .next{border:1px dashed #c8d3de;border-radius:14px;padding:14px;background:#fff}
+  .next .ph{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+  .next h4{margin:0 0 4px;font-size:15px;color:var(--navy)}
+  .next p{font-size:12px;color:#5a6470;margin:0;line-height:1.4}
+
+  /* ── Pitch + closer ─────────────────────────────────── */
+  .pitch{
+    border-left:4px solid var(--green);background:linear-gradient(90deg,rgba(0,206,124,.07) 0%,rgba(0,206,124,0) 100%);
+    border-radius:0 12px 12px 0;padding:18px 22px;margin:4px 0 18px
+  }
+  .pitch p{margin:0;font-size:17px;font-weight:500;color:var(--navy)}
+
+  .closer{
+    background:var(--navy);color:#fff;border-radius:16px;padding:28px 32px;
+    display:flex;align-items:center;gap:24px;margin-top:8px;
+  }
+  .closer .quote-mark{font-family:Georgia,serif;font-size:88px;line-height:.6;color:var(--green);font-weight:700}
+  .closer .quote{font-family:'Cabin Condensed',Cabin,sans-serif;font-weight:600;font-size:clamp(18px,2vw,24px);line-height:1.35;letter-spacing:-.01em}
+  .closer .quote em{font-style:normal;color:var(--green)}
+
+  /* ── Testing-specific ───────────────────────────────── */
+  .check-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .check-list li{
+    display:flex;gap:12px;align-items:flex-start;background:#fafbfc;border:1px solid #eef1f5;
+    border-radius:10px;padding:10px 14px;font-size:14px;
+  }
+  .check-list li .box{
+    flex:0 0 18px;width:18px;height:18px;border-radius:5px;
+    border:2px solid var(--navy);background:#fff;margin-top:1px;
+  }
+  .check-list li .body{flex:1}
+  .check-list li code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;background:rgba(2,63,98,.07);padding:1px 6px;border-radius:4px;color:var(--navy)}
+  .check-list li .expected{display:block;color:#3a4350;font-size:13px;margin-top:4px}
+  .check-list li .expected::before{content:"✓ ";color:var(--green);font-weight:700}
+
+  .tests{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .test{
+    border:1px solid #e5eaf0;border-radius:14px;padding:16px 18px;background:#fff;
+    display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden
+  }
+  .test::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--green)}
+  .test .test-num{font-family:'Cabin Condensed',Cabin,sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--green-dark);text-transform:uppercase}
+  .test h3{margin:2px 0 4px;font-size:15px}
+  .test p{margin:0;font-size:13px;color:#3a4350;line-height:1.45}
+  .test .expected{margin-top:6px;font-size:13px;color:var(--navy)}
+  .test .expected::before{content:"✓ ";color:var(--green);font-weight:700}
+
+  pre{
+    margin:6px 0 0;background:#0f1b2a;color:#dbe7f3;border-radius:10px;
+    padding:14px 16px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;
+    line-height:1.55;overflow-x:auto;border:1px solid #1a2c40;
+  }
+  pre .c{color:#62809a}
+  pre .k{color:var(--green)}
+  pre .s{color:#f5c97a}
+
+  .copy-block{position:relative}
+  .copy-block button{
+    position:absolute;top:8px;right:8px;border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.07);color:#dbe7f3;
+    border-radius:999px;padding:4px 12px;font-size:11px;font-family:Cabin;font-weight:600;cursor:pointer;
+  }
+  .copy-block button:hover{background:var(--green);color:#fff;border-color:var(--green)}
+
+  .gotchas{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .gotcha{
+    border:1px solid #e5eaf0;border-radius:12px;padding:14px;background:#fff;
+    display:flex;flex-direction:column;gap:4px;
+  }
+  .gotcha .sym{font-weight:700;color:var(--sale);font-size:13px;line-height:1.3}
+  .gotcha .cause{color:#5a6470;font-size:12px}
+  .gotcha .fix{color:var(--navy);font-size:13px;font-weight:600}
+  .gotcha .fix::before{content:"→ "}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .env-table{width:100%;border-collapse:collapse;font-size:13px}
+  .env-table th,.env-table td{padding:8px 10px;border-bottom:1px solid #eef1f5;text-align:left;vertical-align:top}
+  .env-table th{background:#f7f9fb;font-weight:700;color:var(--navy);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  .env-table code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;background:rgba(2,63,98,.07);padding:1px 5px;border-radius:4px;color:var(--navy)}
+
+  .time-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(0,130,202,.12);color:var(--blue);
+    border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.04em;
+    margin-left:8px;
+  }
+
+  /* ── Divider ────────────────────────────────────────── */
+  .divider{
+    display:flex;align-items:center;gap:16px;margin:36px 0 8px;padding:0 4px;
+  }
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c8d3de,transparent)}
+  .divider .lbl{
+    font-family:'Cabin Condensed',Cabin,sans-serif;font-weight:700;
+    letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:var(--navy);
+    background:#fff;border:1px solid #e5eaf0;border-radius:999px;padding:6px 16px;
+  }
+
+  footer.foot{margin-top:20px;display:flex;justify-content:space-between;align-items:center;color:#5a6470;font-size:12px;padding:0 4px}
+  footer.foot strong{color:var(--navy)}
+
+  /* ── Responsive ─────────────────────────────────────── */
+  @media (max-width: 980px){
+    .loop{grid-template-columns:repeat(3,1fr)}
+    .roles{grid-template-columns:1fr}
+    .shipped{grid-template-columns:repeat(2,1fr)}
+    .roadmap{grid-template-columns:1fr 1fr}
+    .devices{grid-template-columns:repeat(2,1fr)}
+    .tests{grid-template-columns:1fr}
+    .gotchas{grid-template-columns:1fr}
+    .two-col{grid-template-columns:1fr}
+    .topnav{overflow-x:auto;flex-wrap:nowrap}
+    .topnav a.link{flex:0 0 auto}
+  }
+  @media (max-width: 540px){
+    .loop{grid-template-columns:1fr 1fr}
+    .shipped{grid-template-columns:1fr}
+    .roadmap{grid-template-columns:1fr}
+    .devices{grid-template-columns:1fr}
+    header.hero{padding:24px 20px 28px}
+    section{padding:22px 18px}
+    .closer{flex-direction:column;align-items:flex-start;gap:8px;padding:22px}
+  }
+
+  /* ── Print ──────────────────────────────────────────── */
+  @page{ size: letter; margin: 0.4in; }
+  @media print{
+    /* Force colors everywhere — Chrome respects this once "Background graphics" is on */
+    *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+
+    html,body{ background:#fff; font-size:12.5px; line-height:1.45; }
+    .page{ padding:0; max-width:none; }
+    .topnav{ display:none !important; }
+
+    /* Sections: tighter padding, no shadows, never split a card */
+    section{ box-shadow:none; border:1px solid #e5eaf0; padding:14px 16px; margin-bottom:10px; border-radius:10px; break-inside:avoid; page-break-inside:avoid; scroll-margin:0; }
+    section h2{ font-size:18px; margin:2px 0 8px; }
+    section h3{ font-size:13px; margin:8px 0 4px; }
+    p{ margin:0 0 6px; }
+
+    /* Hero: keep the navy, shrink it down */
+    header.hero{ border-radius:10px; padding:18px 20px 20px; margin-bottom:12px; background:var(--navy) !important; break-inside:avoid; page-break-inside:avoid; }
+    header.hero h1.title{ font-size:26px; margin:0 0 6px; }
+    header.hero.compact h1.title{ font-size:22px; }
+    .lede{ font-size:13px; max-width:none; }
+    .top-row img.logo{ height:32px; }
+    .top-row .brand-name{ font-size:13px; }
+    .top-row .doc-label{ font-size:9px; padding:4px 10px; }
+    .meta-row{ margin-top:10px; }
+    .meta-row .chip{ font-size:10px; padding:3px 9px; }
+
+    /* Closer + divider */
+    .closer{ break-inside:avoid; page-break-inside:avoid; padding:16px 20px; }
+    .closer .quote-mark{ font-size:54px; }
+    .closer .quote{ font-size:14px; }
+    .divider{ page-break-before:always; margin:14px 0 8px; }
+    .divider .lbl{ font-size:10px; padding:4px 12px; }
+
+    /* Grids — fix to readable print column counts */
+    .loop{ grid-template-columns:repeat(3,1fr) !important; padding:12px; gap:6px; }
+    .loop .step{ padding:8px; min-height:0; }
+    .loop .step .num{ width:18px; height:18px; font-size:10px; }
+    .loop .step .lbl{ font-size:11px; }
+    .loop .step .sub{ font-size:9.5px; }
+    .loop-note{ font-size:11px; margin-top:8px; }
+
+    .roles{ grid-template-columns:repeat(3,1fr) !important; gap:8px; }
+    .role{ padding:10px; break-inside:avoid; page-break-inside:avoid; }
+    .role h3{ font-size:13px; }
+    .role li{ font-size:11px; margin-bottom:2px; line-height:1.35; }
+
+    .devices{ grid-template-columns:repeat(4,1fr) !important; gap:8px; }
+    .device{ padding:10px; break-inside:avoid; page-break-inside:avoid; }
+    .device .icon{ width:30px; height:30px; }
+    .device .icon svg{ width:18px; height:18px; }
+    .device h3{ font-size:12px; }
+    .device .who{ font-size:9px; }
+    .device p{ font-size:11px; line-height:1.35; }
+
+    .shipped{ grid-template-columns:repeat(4,1fr) !important; gap:5px; }
+    .pill{ font-size:10.5px; padding:5px 9px; }
+    .pill::before{ width:6px; height:6px; }
+
+    .roadmap{ grid-template-columns:repeat(5,1fr) !important; gap:6px; }
+    .next{ padding:8px; break-inside:avoid; page-break-inside:avoid; }
+    .next .ph{ font-size:8.5px; }
+    .next h4{ font-size:11.5px; }
+    .next p{ font-size:10px; line-height:1.3; }
+
+    .tests{ grid-template-columns:repeat(2,1fr) !important; gap:8px; }
+    .test{ padding:10px 12px; break-inside:avoid; page-break-inside:avoid; }
+    .test .test-num{ font-size:9.5px; }
+    .test h3{ font-size:12px; margin:2px 0 2px; }
+    .test p{ font-size:11px; }
+    .test .expected{ font-size:11px; }
+
+    .gotchas{ grid-template-columns:repeat(3,1fr) !important; gap:8px; }
+    .gotcha{ padding:9px; break-inside:avoid; page-break-inside:avoid; }
+    .gotcha .sym{ font-size:11.5px; }
+    .gotcha .cause{ font-size:10px; }
+    .gotcha .fix{ font-size:11px; }
+
+    /* Checklists */
+    .check-list li{ padding:6px 10px; font-size:11px; break-inside:avoid; page-break-inside:avoid; }
+    .check-list li .box{ width:14px; height:14px; flex-basis:14px; }
+    .check-list li .expected{ font-size:10px; margin-top:2px; }
+
+    .two-col{ gap:10px; }
+
+    /* Hide stuff that doesn't belong in print */
+    pre, .copy-block button{ display:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── STICKY NAV ───────────────────────────────────────── -->
+<nav class="topnav">
+  <div class="nav-brand">CLS&nbsp;·&nbsp;Workforce Platform</div>
+  <span class="spacer"></span>
+  <a class="link" href="#overview">Overview</a>
+  <a class="link" href="#loop">Daily Loop</a>
+  <a class="link" href="#roles">Who</a>
+  <a class="link" href="#devices">Where</a>
+  <a class="link" href="#shipped">Shipped</a>
+  <a class="link" href="#roadmap">Roadmap</a>
+  <a class="link" href="#admin-tests">Admin</a>
+  <a class="link" href="#terminal-tests">Terminal</a>
+  <a class="link" href="#employee-tests">Employee&nbsp;App</a>
+  <a class="link cta" href="#testing">Testing&nbsp;→</a>
+</nav>
+
+<div class="page">
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- ── PART 1: THE ONE-PAGER ───────────────────────── -->
+  <!-- ═══════════════════════════════════════════════════ -->
+
+  <header class="hero">
+    <div class="top-row">
+      <img class="logo" src="../public/images/brand/logo-white.png" alt="Cummin Landscape Supply" onerror="this.style.display='none'" />
+      <div class="brand-name">CUMMIN&nbsp;LANDSCAPE&nbsp;SUPPLY</div>
+      <span class="doc-label">Workforce&nbsp;·&nbsp;Master Doc</span>
+    </div>
+    <div class="kicker">Workforce Platform</div>
+    <h1 class="title">Operations &amp; HR<br/>— built in.</h1>
+    <p class="lede">
+      One AI-assisted system for clock, training, scheduling, time-off,
+      payroll, coaching, benefits, and incentives. <em>One app instead of ten.</em>
+    </p>
+  </header>
+
+  <!-- ── Overview ─────────────────────────────────────── -->
+  <section id="overview">
+    <div class="kicker">The Pitch</div>
+    <h2>What it does</h2>
+    <div class="pitch">
+      <p>Briefings and tasks <strong>gate the clock</strong>. No punch
+      until today's message is watched and acknowledged — culture stops
+      being a poster, starts being a daily interaction.</p>
+    </div>
+    <p>Replaces the 5–10 disconnected apps a typical operation cobbles
+    together. One audit log, multi-tenant from day 1, AI-traceable end to end.</p>
+  </section>
+
+  <!-- ── Daily loop ───────────────────────────────────── -->
+  <section id="loop">
+    <div class="kicker">The Daily Loop</div>
+    <h2>How a workday flows</h2>
+    <div class="loop">
+      <div class="step"><div class="num">1</div><div class="lbl">Briefing</div><div class="sub">Watch · acknowledge</div></div>
+      <div class="step"><div class="num">2</div><div class="lbl">Tasks</div><div class="sub">Complete gated to-dos</div></div>
+      <div class="step"><div class="num">3</div><div class="lbl">Clock&nbsp;In</div><div class="sub">Geo-verified · shift-confirmed</div></div>
+      <div class="step"><div class="num">4</div><div class="lbl">Work</div><div class="sub">Lunch pauses clock · live earnings</div></div>
+      <div class="step"><div class="num">5</div><div class="lbl">Clock&nbsp;Out</div><div class="sub">Auto-flag late · early · no-show</div></div>
+      <div class="step"><div class="num">6</div><div class="lbl">Approve</div><div class="sub">Both sides sign off on yesterday</div></div>
+    </div>
+    <div class="loop-note">
+      <strong>Feeds:</strong> cases · kudos · timesheet · payroll · pay stub · points
+    </div>
+  </section>
+
+  <!-- ── Roles ────────────────────────────────────────── -->
+  <section id="roles">
+    <div class="kicker">Who Uses It</div>
+    <h2>Three audiences, one screen</h2>
+    <div class="roles">
+      <div class="role employee">
+        <span class="role-tag">Employee · Mobile</span>
+        <h3>What they do</h3>
+        <ul>
+          <li>Briefings, tasks, clock in/out</li>
+          <li>Live hours · earnings · PTO · points</li>
+          <li>Approve yesterday's time</li>
+          <li>Request / withdraw time off</li>
+          <li>Benefits · pay stubs · credentials</li>
+        </ul>
+      </div>
+      <div class="role manager">
+        <span class="role-tag">Manager · Admin</span>
+        <h3>What they do</h3>
+        <ul>
+          <li>Schedule (with auto-fill)</li>
+          <li>Work the approval queues</li>
+          <li>One-tap kudos / warnings</li>
+          <li>Live on-the-clock dashboard</li>
+          <li>Briefings · tasks · cases · payroll</li>
+        </ul>
+      </div>
+      <div class="role ai">
+        <span class="role-tag">AI · Woven through</span>
+        <h3>What it does</h3>
+        <ul>
+          <li>Drafts briefings from context</li>
+          <li>Flags anomalies &amp; buddy-punches</li>
+          <li>Auto-opens cases, auto-awards kudos</li>
+          <li>Approves clean timesheets</li>
+          <li>Answers chat — "who's missing today?"</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Devices ──────────────────────────────────────── -->
+  <section id="devices">
+    <div class="kicker">Where It Runs</div>
+    <h2>One platform, four surfaces</h2>
+    <div class="devices">
+      <div class="device kiosk">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2.5"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+        </div>
+        <span class="who">iPad · At the yard</span>
+        <h3>Clock terminal</h3>
+        <p>Shared kiosk. PIN, briefing gate, task gate, lunch/break. Paired devices only.</p>
+      </div>
+      <div class="device phone">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+        </div>
+        <span class="who">Phone · Personal</span>
+        <h3>Employee app</h3>
+        <p>Schedule, time-off, pay, benefits, credentials, points, tasks. Mobile-first.</p>
+      </div>
+      <div class="device desktop">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <span class="who">Desktop · (Mobile OK)</span>
+        <h3>Admin console</h3>
+        <p>Scheduling, approvals, payroll, briefings, cases, incentives, branding.</p>
+      </div>
+      <div class="device sms">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg>
+        </div>
+        <span class="who">SMS · Backup</span>
+        <h3>Text alerts</h3>
+        <p>Schedules, time-off decisions, reminders, missed punches — push <em>and</em> SMS, in parallel.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Shipped ──────────────────────────────────────── -->
+  <section id="shipped">
+    <div class="kicker">Live Today</div>
+    <h2>What's already shipped</h2>
+    <div class="shipped">
+      <div class="pill">Employee portal</div>
+      <div class="pill">Kiosk + PIN login</div>
+      <div class="pill">Briefing &amp; task gate</div>
+      <div class="pill">Geo-verified clock</div>
+      <div class="pill">Lunch / break pause</div>
+      <div class="pill">Shift confirmation</div>
+      <div class="pill">Daily-approval gate</div>
+      <div class="pill">Schedule auto-fill</div>
+      <div class="pill">Time off (single PTO)</div>
+      <div class="pill">PTO anniversary reset</div>
+      <div class="pill">Behavior loop</div>
+      <div class="pill">Coaching &amp; kudos</div>
+      <div class="pill">Points incentives</div>
+      <div class="pill">Benefits enrollment</div>
+      <div class="pill">SMS templates</div>
+      <div class="pill">Paired devices + share links</div>
+      <div class="pill">AI briefing drafting</div>
+      <div class="pill">AI anomaly detection</div>
+      <div class="pill">AI workforce chat</div>
+      <div class="pill">Per-tenant branding</div>
+    </div>
+  </section>
+
+  <!-- ── Roadmap ──────────────────────────────────────── -->
+  <section id="roadmap">
+    <div class="kicker">What's Next</div>
+    <h2>The roadmap</h2>
+    <div class="roadmap">
+      <div class="next"><div class="ph">Phase 11</div><h4>Production metrics</h4><p>Trucks · miles · bags · deliveries · calls, per employee per day.</p></div>
+      <div class="next"><div class="ph">Phase 12</div><h4>HRIS self-service</h4><p>W-4, direct deposit, tax docs — employee-editable.</p></div>
+      <div class="next"><div class="ph">Phase 13</div><h4>Pay-for-output bonuses</h4><p>Cash incentives auto-accrued from production events.</p></div>
+      <div class="next"><div class="ph">Phase 14</div><h4>Native payroll</h4><p>Own tax &amp; filing. No more per-head Check margin.</p></div>
+      <div class="next"><div class="ph">Phase 16</div><h4>AI coaching agendas</h4><p>Talking points + follow-up from the case data.</p></div>
+    </div>
+  </section>
+
+  <!-- ── Closer ───────────────────────────────────────── -->
+  <div class="closer">
+    <div class="quote-mark">&ldquo;</div>
+    <div class="quote">
+      Workforce is how we turn <em>"showing up to work"</em> into a daily,
+      audited interaction where the company's culture, standards, and pay
+      all live in the same loop the employee already touches.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- ── PART 2: TESTING CHECKLIST ───────────────────── -->
+  <!-- ═══════════════════════════════════════════════════ -->
+
+  <div class="divider"><span class="lbl">Part 2 · Testing &amp; QA</span></div>
+
+  <header class="hero compact" id="testing">
+    <div class="top-row">
+      <div class="brand-name">WHAT TO TEST</div>
+      <span class="doc-label">Admin · Terminal · Employee</span>
+    </div>
+    <div class="kicker">For QA &amp; New Admins</div>
+    <h1 class="title">Test it on each surface.</h1>
+    <p class="lede">For every workflow below, do it on the surface listed and confirm the expected outcome. If anything behaves differently, that's a bug — log it with the row name.</p>
+    <div class="meta-row">
+      <span class="chip"><strong>3 surfaces</strong> · iPad · phone · desktop</span>
+      <span class="chip">Tick the boxes as you go</span>
+    </div>
+  </header>
+
+  <!-- ── ADMIN ────────────────────────────────────────── -->
+  <section id="admin-tests">
+    <div class="sec-head"><div class="sec-num">A</div><h2>Admin — Desktop (or mobile in a pinch)</h2></div>
+    <p style="color:#5a6470;font-size:13px;margin-bottom:14px">Surface: <code>/admin/workforce/*</code>. Tester signs in as an admin user.</p>
+    <div class="tests">
+
+      <div class="test">
+        <div class="test-num">Employees</div>
+        <h3>Create / edit / set PIN</h3>
+        <p>Add a new employee. Edit pay rate, department, PTO cap, location.</p>
+        <div class="expected">Row saves; PIN works at the iPad terminal</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Schedules</div>
+        <h3>Build &amp; publish a shift</h3>
+        <p>Click today, multi-select employees, add a shift, Publish. Try the week/month template, then save as template.</p>
+        <div class="expected">Shifts render in 12-hour format; SMS/app notify fires for each employee</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Briefings</div>
+        <h3>Create video + acknowledge gate</h3>
+        <p>+ New Briefing → record 10s video → Gate = Clock-in → Recurring → Save.</p>
+        <div class="expected">Shows Active (green dot). Resetting (amber ↺) re-arms the gate.</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Personal tasks</div>
+        <h3>Assign a gated task to one person</h3>
+        <p>Drop a checklist task on a single employee with content (text/video/audio).</p>
+        <div class="expected">Task gates that employee's clock-in until completed</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Approvals queue</div>
+        <h3>Resolve a dispute</h3>
+        <p>Daily Disputes tab → open the disputed day → adjust hours → Save &amp; Approve.</p>
+        <div class="expected">Dispute clears on both the admin queue and the employee app</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Daily Timesheet</div>
+        <h3>Per-day approve / unapprove</h3>
+        <p>Open the Day/Week/Month view. Inline-approve a day; then Unapprove to re-send to the employee.</p>
+        <div class="expected">"All approved" only lights up after both employee + admin sign off. CSV export works.</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Time off</div>
+        <h3>Approve, deny, see balance change</h3>
+        <p>Pending list → Approve a 2-day request. Then deny one. Then test withdrawing an approved one as the employee.</p>
+        <div class="expected">PTO drops 16h on approve, refunds (capped) on withdraw. SMS lands on approve and deny.</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Quick-log (kudos / concern)</div>
+        <h3>One-tap recognition or warning</h3>
+        <p>Employees grid → click + on a row → Praise "Reliable / on time", then a separate Concern "Quality of work".</p>
+        <div class="expected">Kudos appears in Recognition feed; concern appears in Cases queue</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Cases</div>
+        <h3>Coaching / disciplinary lifecycle</h3>
+        <p>Open the auto-opened "3 lates in 30 days" coaching case. Add notes, mark resolved.</p>
+        <div class="expected">Case status updates; appears on employee timeline</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Incentives</div>
+        <h3>Rules · rewards · redemptions</h3>
+        <p>Edit a rule's point value. Approve a pending redemption. Add a new reward.</p>
+        <div class="expected">Ledger reflects changes; employee app sees new reward / approved status</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Branding</div>
+        <h3>Logo · colors · mission · values</h3>
+        <p>Upload logo. Pick primary color. Set mission + 3 values. Save.</p>
+        <div class="expected">iPad terminal + employee app re-skin to match on next load</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">SMS templates</div>
+        <h3>Edit a template</h3>
+        <p>Change <code>timeoff_approved</code> template wording. Approve a test request.</p>
+        <div class="expected">Outgoing SMS uses the new text with <code>{{variable}}</code> placeholders rendered</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Devices</div>
+        <h3>Pair iPad · share link · deactivate</h3>
+        <p>Mint a 2-min share link with role=clock_terminal. Open it on a fresh device. Then deactivate an existing one.</p>
+        <div class="expected">Share link works once, then expires. Deactivated device kicked off clock-in.</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">AI chat</div>
+        <h3>Ask the workforce assistant</h3>
+        <p>"Who hasn't done today's briefing?" · "OT exposure this week?" · "Who's scheduled but not clocked in?"</p>
+        <div class="expected">Returns a real list pulled from the live data, not a generic answer</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── TERMINAL ─────────────────────────────────────── -->
+  <section id="terminal-tests">
+    <div class="sec-head"><div class="sec-num">T</div><h2>Terminal — iPad at the yard</h2></div>
+    <p style="color:#5a6470;font-size:13px;margin-bottom:14px">Surface: <code>/clock-in</code> on a paired iPad with <code>role='clock_terminal'</code>. Anyone walks up and enters a PIN.</p>
+    <div class="tests">
+
+      <div class="test">
+        <div class="test-num">PIN login</div>
+        <h3>Hardware keyboard + on-screen</h3>
+        <p>Enter PIN with the on-screen keypad. Then test with a USB keypad / barcode scanner.</p>
+        <div class="expected">Both work. PIN indicator shows a single asterisk, not 6 fixed dots.</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Briefing gate</div>
+        <h3>Must watch + acknowledge</h3>
+        <p>After PIN, the day's briefing plays. Try to skip — can't.</p>
+        <div class="expected">CLOCK IN button only enables after the briefing's interaction (Acknowledge / quiz) passes</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Personal task gate</div>
+        <h3>Same gate, per employee</h3>
+        <p>Use an employee with an assigned gated task.</p>
+        <div class="expected">Task appears alongside the briefing; clock-in stays disabled until both done</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Happy-path clock in</div>
+        <h3>On-time punch</h3>
+        <p>Schedule says now. Punch in.</p>
+        <div class="expected">Success: <em>"You're clocked in at HH:MM. Have a great day!"</em></div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Late clock in</div>
+        <h3>Soft warning, never blocked</h3>
+        <p>Edit the shift to have started 20 min ago. Reset briefing. Punch in.</p>
+        <div class="expected">Message: <em>"You're 20 minutes late today. Please be on time tomorrow."</em></div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Repeat lateness</div>
+        <h3>Coaching escalation</h3>
+        <p>With 2 prior lates in the last 30 days, punch in late again.</p>
+        <div class="expected">Message escalates: <em>"…3 times in 30 days. Coaching case opened."</em> Admin sees the case.</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Unscheduled / off-window</div>
+        <h3>Confirm dialog, never blocked</h3>
+        <p>Punch in &gt;30 min before scheduled start, or with no shift on the books.</p>
+        <div class="expected">"Are you sure?" prompt. Punch goes through, flagged for admin review.</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Lunch / break</div>
+        <h3>Pause + resume</h3>
+        <p>While clocked in, tap Lunch. Then Resume.</p>
+        <div class="expected">Live earnings + hours both pause and resume; no clock-out event written</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Daily-approval gate</div>
+        <h3>Yesterday's time must be approved</h3>
+        <p>Have an unapproved prior day. Try to clock in.</p>
+        <div class="expected">Error: <em>"Approve yesterday's time before clocking in today."</em></div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Clock out + checkout briefing</div>
+        <h3>End-of-day gate</h3>
+        <p>Tap CLOCK OUT.</p>
+        <div class="expected">Checkout briefing plays (if active); only then does the punch complete</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Unpaired device</div>
+        <h3>Blocked &amp; offered to pair</h3>
+        <p>Open <code>/clock-in</code> on a browser with no <code>paired_devices</code> row.</p>
+        <div class="expected">Pair-this-device form blocks the surface; only succeeds with role=clock_terminal</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── EMPLOYEE APP ─────────────────────────────────── -->
+  <section id="employee-tests">
+    <div class="sec-head"><div class="sec-num">E</div><h2>Employee App — Personal phone</h2></div>
+    <p style="color:#5a6470;font-size:13px;margin-bottom:14px">Surface: <code>/employee/*</code> on a phone. Employee signs in with their own login.</p>
+    <div class="tests">
+
+      <div class="test">
+        <div class="test-num">Dashboard</div>
+        <h3>Branding · tenure · live earnings</h3>
+        <p>Visit <code>/employee</code> after clocking in.</p>
+        <div class="expected">Logo + tenant name in greeting; tenure pill ("2 years at Cummin"); Earned Today &gt; $0; pauses during lunch</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Briefings page</div>
+        <h3>Mission + 3 values banner</h3>
+        <p>Visit <code>/employee/briefings</code>.</p>
+        <div class="expected">Banner with the tenant's mission + 3 value tags; tooltip on hover</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Schedule</div>
+        <h3>Month grid + This-week + coworkers</h3>
+        <p>Visit <code>/employee/schedule</code>.</p>
+        <div class="expected">Calendar renders all shifts; This-week card shows coworkers (first name + last initial); bulk-confirm pending shifts</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Daily-approval card</div>
+        <h3>Approve or dispute yesterday</h3>
+        <p>On <code>/employee/clock</code> with an unapproved prior day.</p>
+        <div class="expected">Card shows clock-in → clock-out times. "Looks right" approves. "There's a problem" sends a dispute to admin.</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Time off</div>
+        <h3>Request · withdraw · refund</h3>
+        <p>Submit a 2-day PTO request. Then withdraw an approved one.</p>
+        <div class="expected">Live preview math (weekday × 8h). Balance drops on approve, refunds on withdraw (capped). Active/History tabs split correctly.</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Pay</div>
+        <h3>Stubs + YTD</h3>
+        <p>Visit <code>/employee/pay</code>.</p>
+        <div class="expected">Stub list + PDF view; YTD summary present. NetSuite mirror surfaces older paychecks if native data is sparse.</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Benefits</div>
+        <h3>Enrollment wizard</h3>
+        <p><code>/employee/benefits/enroll</code> → pick a benefit → plan → tier → dependents → e-sign.</p>
+        <div class="expected">Enrollment shows pending; admin sees it in the approval queue</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Personal tasks</div>
+        <h3>Rich content + check off</h3>
+        <p>Open a task assigned with a video/checklist.</p>
+        <div class="expected">Content plays/displays; completing it un-gates clock-in at the kiosk</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Credentials</div>
+        <h3>Expiry visibility</h3>
+        <p>Visit <code>/employee/credentials</code>.</p>
+        <div class="expected">Certs/licenses listed with expiry dates; expiring ones flagged</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Documents</div>
+        <h3>Acknowledge a policy</h3>
+        <p>Open a policy document; tap Acknowledge.</p>
+        <div class="expected">Acknowledgment recorded with timestamp</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Incentives widget</div>
+        <h3>Points · redeem</h3>
+        <p>View points balance after clocking in on time + completing a briefing.</p>
+        <div class="expected">8 pts credited (5 on-time + 3 briefing). Redeem the $25 gift card — appears as pending in admin queue.</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">SMS delivery</div>
+        <h3>Schedule change + time-off decision</h3>
+        <p>Admin changes a shift / approves time off.</p>
+        <div class="expected">Push notification AND text message arrive within ~30s</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Gotchas ──────────────────────────────────────── -->
+  <section id="gotchas">
+    <div class="sec-head"><div class="sec-num">!</div><h2>Common gotchas</h2></div>
+    <div class="gotchas">
+      <div class="gotcha">
+        <div class="sym">"Mux credentials not configured"</div>
+        <div class="cause">Mux env vars missing on the server.</div>
+        <div class="fix">Ask the dev to set them in Vercel.</div>
+      </div>
+      <div class="gotcha">
+        <div class="sym">Briefing not popping up at all</div>
+        <div class="cause">Briefing is set to "Daily" with no scheduled date.</div>
+        <div class="fix">Edit the briefing → change Schedule to Recurring.</div>
+      </div>
+      <div class="gotcha">
+        <div class="sym">"Approve yesterday's time" stuck</div>
+        <div class="cause">Approval was made by a different account.</div>
+        <div class="fix">Log in as the right employee in the employee app.</div>
+      </div>
+      <div class="gotcha">
+        <div class="sym">Late warning never fires</div>
+        <div class="cause">No published schedule on the punch date.</div>
+        <div class="fix">Add a shift in admin · Schedules.</div>
+      </div>
+      <div class="gotcha">
+        <div class="sym">Briefing pops on a clocked-in employee</div>
+        <div class="cause">Browser cache.</div>
+        <div class="fix">Cancel out and re-enter PIN — the server always sends fresh data.</div>
+      </div>
+      <div class="gotcha">
+        <div class="sym">iPad stuck on "Pair this device"</div>
+        <div class="cause">Stale cached response on iOS Safari.</div>
+        <div class="fix">Hard-refresh the iPad (drag down from the top of the page).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Final printable checklist ────────────────────── -->
+  <section id="checklist">
+    <div class="sec-head"><div class="sec-num">✓</div><h2>Quick checklist</h2></div>
+    <p style="color:#5a6470;font-size:13px">Print this page (Ctrl+P) and tick as you go — one column per surface.</p>
+    <div class="two-col" style="grid-template-columns:1fr 1fr 1fr">
+      <div>
+        <h3 style="color:var(--navy)">Admin</h3>
+        <ul class="check-list">
+          <li><span class="box"></span><div class="body">Employees: create, edit, set PIN</div></li>
+          <li><span class="box"></span><div class="body">Schedules: build, publish, template</div></li>
+          <li><span class="box"></span><div class="body">Briefings: create video + activate</div></li>
+          <li><span class="box"></span><div class="body">Personal tasks: assign gated task</div></li>
+          <li><span class="box"></span><div class="body">Approvals: resolve a dispute</div></li>
+          <li><span class="box"></span><div class="body">Daily timesheet: per-day approve</div></li>
+          <li><span class="box"></span><div class="body">Time off: approve · deny · withdraw</div></li>
+          <li><span class="box"></span><div class="body">Quick-log: kudos + concern</div></li>
+          <li><span class="box"></span><div class="body">Cases: coaching lifecycle</div></li>
+          <li><span class="box"></span><div class="body">Incentives: rules · rewards · redemptions</div></li>
+          <li><span class="box"></span><div class="body">Branding: logo · mission · values</div></li>
+          <li><span class="box"></span><div class="body">SMS templates: edit + send test</div></li>
+          <li><span class="box"></span><div class="body">Devices: pair · share link · deactivate</div></li>
+          <li><span class="box"></span><div class="body">AI chat: 3 workforce queries</div></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="color:var(--navy)">Terminal (iPad)</h3>
+        <ul class="check-list">
+          <li><span class="box"></span><div class="body">PIN login (touch + keypad)</div></li>
+          <li><span class="box"></span><div class="body">Briefing gate enforced</div></li>
+          <li><span class="box"></span><div class="body">Personal task gate enforced</div></li>
+          <li><span class="box"></span><div class="body">On-time clock in</div></li>
+          <li><span class="box"></span><div class="body">Late clock in warning</div></li>
+          <li><span class="box"></span><div class="body">3-lates coaching escalation</div></li>
+          <li><span class="box"></span><div class="body">Unscheduled punch confirm</div></li>
+          <li><span class="box"></span><div class="body">Lunch/break pause + resume</div></li>
+          <li><span class="box"></span><div class="body">Daily-approval gate blocks</div></li>
+          <li><span class="box"></span><div class="body">Clock out + checkout briefing</div></li>
+          <li><span class="box"></span><div class="body">Unpaired device blocked</div></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="color:var(--navy)">Employee App (phone)</h3>
+        <ul class="check-list">
+          <li><span class="box"></span><div class="body">Dashboard branding + live earnings</div></li>
+          <li><span class="box"></span><div class="body">Mission/values banner on briefings</div></li>
+          <li><span class="box"></span><div class="body">Schedule month + week + coworkers</div></li>
+          <li><span class="box"></span><div class="body">Daily-approval card: approve + dispute</div></li>
+          <li><span class="box"></span><div class="body">Time off: request · withdraw · refund</div></li>
+          <li><span class="box"></span><div class="body">Pay stubs + YTD</div></li>
+          <li><span class="box"></span><div class="body">Benefits enrollment wizard</div></li>
+          <li><span class="box"></span><div class="body">Personal task complete</div></li>
+          <li><span class="box"></span><div class="body">Credentials with expiry</div></li>
+          <li><span class="box"></span><div class="body">Documents: acknowledge a policy</div></li>
+          <li><span class="box"></span><div class="body">Incentive points + redeem</div></li>
+          <li><span class="box"></span><div class="body">SMS lands (schedule + time-off)</div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div><strong>Cummin Landscape Supply</strong> · Workforce Platform · v1.2 · One-Pager + Test Recipe</div>
+    <div>Built on TAINDOS · Customer-zero deployment</div>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* CLS brand palette — see the brand guide for usage rules */
+  --cls-blue: #0082CA;       /* Crisp — Primary Blue */
+  --cls-green: #00CE7C;      /* Vivid — Primary Green */
+  --cls-navy: #023F62;       /* Navy — Secondary */
+  --cls-expertise: #101820;  /* Black — Secondary */
+  --cls-sufficient: #AEB1B4; /* Gray — Secondary */
+  --cls-sale-red: #EF4444;   /* Sale / Error (digital only) */
+  --cls-warning: #F59E0B;    /* Warning (digital only) */
+}
+
+body {
+  font-family: 'Cabin', Arial, Helvetica, sans-serif;
+  background-color: #F9FAFB;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F3F4F6;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+/* Animation classes */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Loading pulse */
+.loading-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Card hover effect */
+.card-hover {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Navigation active state */
+.nav-active {
+  background-color: #E6F4FA;
+  color: #0082CA;
+  border-left: 3px solid #0082CA;
+}
+
+/* Data table row highlight */
+tr.highlight {
+  background-color: #FEF3C7 !important;
+}

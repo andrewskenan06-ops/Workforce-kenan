@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Workforce Testing Checklist · Cummin Landscape Supply</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Cabin+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#0082ca; --green:#00ce7c; --green-dark:#00b86e;
+    --navy:#023F62; --navy-dark:#012d47;
+    --gray:#aeb1b4; --gray-soft:#f0f2f5;
+    --black:#101820; --white:#ffffff; --sale:#ef4444;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--gray-soft);color:var(--black);font-family:'Cabin','Arial','Helvetica',sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{color:var(--green)}
+
+  .page{max-width:1280px;margin:0 auto;padding:0 16px 56px}
+
+  /* Hero (smaller than the one-pager) */
+  header.hero{
+    background:linear-gradient(135deg,var(--navy) 0%,#03567f 65%,var(--blue) 100%);
+    color:#fff;border-radius:0 0 24px 24px;padding:28px 40px 32px;margin-bottom:28px;
+    position:relative;overflow:hidden;
+  }
+  header.hero::before{
+    content:"";position:absolute;inset:auto -120px -160px auto;
+    width:520px;height:520px;border-radius:50%;
+    background:radial-gradient(circle, rgba(0,206,124,.18) 0%, rgba(0,206,124,0) 70%);
+  }
+  .top-row{display:flex;align-items:center;gap:16px;margin-bottom:18px;position:relative}
+  .top-row img.logo{height:42px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))}
+  .top-row .brand-name{font-family:'Cabin Condensed',Cabin,sans-serif;font-weight:700;letter-spacing:-.02em;font-size:18px;opacity:.95}
+  .top-row .doc-label{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);background:rgba(255,255,255,.08);border:1px solid rgba(0,206,124,.35);padding:6px 14px;border-radius:999px;backdrop-filter:blur(8px)}
+  .kicker{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:8px}
+  h1.title{font-family:'Cabin Condensed',Cabin,sans-serif;font-weight:700;letter-spacing:-.025em;font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0 0 8px}
+  .lede{font-size:clamp(15px,1.4vw,17px);max-width:840px;color:rgba(255,255,255,.92);font-weight:500;line-height:1.5}
+
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .meta-row .chip{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:6px}
+  .meta-row .chip strong{color:var(--green)}
+
+  section{background:#fff;border-radius:16px;padding:24px 28px;margin-bottom:20px;box-shadow:0 1px 0 rgba(2,63,98,.06),0 4px 18px rgba(2,63,98,.04)}
+  section h2{font-family:'Cabin Condensed',Cabin,sans-serif;font-weight:700;letter-spacing:-.02em;font-size:clamp(20px,2.2vw,26px);margin:4px 0 14px;color:var(--navy)}
+  section h3{font-family:Cabin,sans-serif;font-weight:700;font-size:15px;margin:14px 0 8px;color:var(--navy)}
+  p{margin:0 0 10px}
+
+  /* Checklist items */
+  .check-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .check-list li{
+    display:flex;gap:12px;align-items:flex-start;background:#fafbfc;border:1px solid #eef1f5;
+    border-radius:10px;padding:10px 14px;font-size:14px;
+  }
+  .check-list li .box{
+    flex:0 0 18px;width:18px;height:18px;border-radius:5px;
+    border:2px solid var(--navy);background:#fff;margin-top:1px;
+  }
+  .check-list li.done{background:rgba(0,206,124,.06);border-color:rgba(0,206,124,.35)}
+  .check-list li.done .box{background:var(--green);border-color:var(--green);position:relative}
+  .check-list li.done .box::after{
+    content:"";position:absolute;left:4px;top:0;width:5px;height:10px;
+    border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)
+  }
+  .check-list li .body{flex:1}
+  .check-list li code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;background:rgba(2,63,98,.07);padding:1px 6px;border-radius:4px;color:var(--navy)}
+  .check-list li .expected{display:block;color:#3a4350;font-size:13px;margin-top:4px}
+  .check-list li .expected::before{content:"✓ ";color:var(--green);font-weight:700}
+
+  /* Test cards */
+  .tests{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .test{
+    border:1px solid #e5eaf0;border-radius:14px;padding:16px 18px;background:#fff;
+    display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden
+  }
+  .test::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--green)}
+  .test .test-num{font-family:'Cabin Condensed',Cabin,sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--green-dark);text-transform:uppercase}
+  .test h3{margin:2px 0 4px;font-size:15px}
+  .test p{margin:0;font-size:13px;color:#3a4350;line-height:1.45}
+  .test .expected{margin-top:6px;font-size:13px;color:var(--navy)}
+  .test .expected::before{content:"✓ ";color:var(--green);font-weight:700}
+
+  /* Code blocks */
+  pre{
+    margin:6px 0 0;background:#0f1b2a;color:#dbe7f3;border-radius:10px;
+    padding:14px 16px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;
+    line-height:1.55;overflow-x:auto;border:1px solid #1a2c40;
+  }
+  pre .c{color:#62809a}
+  pre .k{color:var(--green)}
+  pre .s{color:#f5c97a}
+
+  .copy-block{position:relative}
+  .copy-block button{
+    position:absolute;top:8px;right:8px;border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.07);color:#dbe7f3;
+    border-radius:999px;padding:4px 12px;font-size:11px;font-family:Cabin;font-weight:600;cursor:pointer;
+  }
+  .copy-block button:hover{background:var(--green);color:#fff;border-color:var(--green)}
+
+  /* Gotchas */
+  .gotchas{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .gotcha{
+    border:1px solid #e5eaf0;border-radius:12px;padding:14px;background:#fff;
+    display:flex;flex-direction:column;gap:4px;
+  }
+  .gotcha .sym{font-weight:700;color:var(--sale);font-size:13px;line-height:1.3}
+  .gotcha .cause{color:#5a6470;font-size:12px}
+  .gotcha .fix{color:var(--navy);font-size:13px;font-weight:600}
+  .gotcha .fix::before{content:"→ "}
+
+  /* Sidebar two-column for prereqs */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .env-table{width:100%;border-collapse:collapse;font-size:13px}
+  .env-table th,.env-table td{padding:8px 10px;border-bottom:1px solid #eef1f5;text-align:left;vertical-align:top}
+  .env-table th{background:#f7f9fb;font-weight:700;color:var(--navy);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  .env-table code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;background:rgba(2,63,98,.07);padding:1px 5px;border-radius:4px;color:var(--navy)}
+
+  /* Time pill */
+  .time-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(0,130,202,.12);color:var(--blue);
+    border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.04em;
+    margin-left:8px;
+  }
+
+  /* Section number */
+  .sec-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .sec-num{
+    width:30px;height:30px;border-radius:8px;background:var(--navy);color:#fff;
+    display:grid;place-items:center;font-family:'Cabin Condensed',Cabin,sans-serif;font-weight:700;font-size:14px;
+  }
+
+  footer.foot{margin-top:18px;display:flex;justify-content:space-between;align-items:center;color:#5a6470;font-size:12px;padding:0 4px}
+  footer.foot strong{color:var(--navy)}
+  .doc-nav{display:flex;gap:8px}
+  .doc-nav a{
+    display:inline-flex;align-items:center;gap:6px;
+    background:#fff;border:1px solid #e5eaf0;border-radius:999px;
+    padding:6px 14px;font-size:12px;font-weight:600;color:var(--navy);
+  }
+  .doc-nav a:hover{background:var(--green);color:#fff;border-color:var(--green)}
+  .doc-nav a[aria-current="page"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+  @media (max-width: 980px){
+    .tests{grid-template-columns:1fr}
+    .gotchas{grid-template-columns:1fr}
+    .two-col{grid-template-columns:1fr}
+  }
+  @media (max-width: 540px){
+    header.hero{padding:22px 18px 24px}
+    section{padding:18px 16px}
+  }
+
+  @media print{
+    html,body{background:#fff}
+    .page{padding:0;max-width:none}
+    header.hero{border-radius:0;background:var(--navy) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    section{box-shadow:none;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .test::before,.sec-num,.check-list li.done .box,.meta-row .chip,.gotcha .sym,.gotcha .fix,.time-pill,pre,.doc-nav a{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    pre button{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="top-row">
+      <img class="logo" src="../public/images/brand/logo-white.png" alt="Cummin Landscape Supply" onerror="this.style.display='none'" />
+      <div class="brand-name">CUMMIN&nbsp;LANDSCAPE&nbsp;SUPPLY</div>
+      <span class="doc-label">Workforce&nbsp;·&nbsp;Testing</span>
+    </div>
+    <div class="kicker">End-to-End Test Recipe</div>
+    <h1 class="title">Run the workforce module in 45 minutes.</h1>
+    <p class="lede">A scripted walk-through that exercises every shipped workflow — kiosk, employee app, admin. If a step doesn't behave as described, that's a bug. File it with the step number.</p>
+    <div class="meta-row">
+      <span class="chip"><strong>~45 min</strong> end-to-end</span>
+      <span class="chip">11 numbered tests</span>
+      <span class="chip">2 cron checks</span>
+      <span class="chip">SQL reset block included</span>
+    </div>
+  </header>
+
+  <!-- ── PREREQS ──────────────────────────────────────── -->
+  <section>
+    <div class="sec-head"><div class="sec-num">0</div><h2>Before you start</h2></div>
+
+    <h3>Migrations <span class="time-pill">2 min</span></h3>
+    <p>Apply in order against prod or staging Postgres. Idempotent — safe to re-run.</p>
+    <div class="copy-block">
+      <button onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText)">Copy</button>
+      <pre><span class="k">\i</span> lib/db/migrations/037_daily_time_approval.sql
+<span class="k">\i</span> lib/db/migrations/038_briefing_always_show.sql
+<span class="k">\i</span> lib/db/migrations/039_attendance_tracking.sql
+<span class="k">\i</span> lib/db/migrations/040_tenant_branding.sql
+<span class="c">-- plus 041-053 if not already applied</span></pre>
+    </div>
+
+    <h3>Environment variables (Vercel)</h3>
+    <table class="env-table">
+      <thead><tr><th style="width:40%">Var</th><th>Required for</th></tr></thead>
+      <tbody>
+        <tr><td><code>MUX_TOKEN_ID</code> + <code>MUX_TOKEN_SECRET</code></td><td>Recording briefing videos</td></tr>
+        <tr><td><code>TWILIO_ACCOUNT_SID</code> + <code>TWILIO_AUTH_TOKEN</code> + <code>TWILIO_PHONE_NUMBER</code></td><td>SMS reminders (recommended)</td></tr>
+        <tr><td><code>CRON_SECRET</code></td><td>All workforce crons</td></tr>
+        <tr><td><code>BLOB_READ_WRITE_TOKEN</code></td><td>Logo upload (non-blocking)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Seed a test employee <span class="time-pill">3 min</span></h3>
+    <ul class="check-list">
+      <li><span class="box"></span><div class="body"><strong>Create employee</strong> in <code>/admin/workforce/employees</code> — name, email, set <code>hire_date</code> &gt; 2 years ago so tenure shows. <span class="expected">New row appears in the list.</span></div></li>
+      <li><span class="box"></span><div class="body"><strong>Edit</strong> → set <code>pay_type=hourly</code>, <code>pay_rate=25.00</code>, <code>primary_location_id</code> = CLS shop. <span class="expected">Save succeeds.</span></div></li>
+      <li><span class="box"></span><div class="body"><strong>Set a PIN</strong> via the admin console while logged in as admin:</div></li>
+    </ul>
+    <div class="copy-block">
+      <button onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText)">Copy</button>
+      <pre>fetch(<span class="s">'/api/workforce/terminal'</span>, {
+  method: <span class="s">'POST'</span>,
+  headers: { <span class="s">'Content-Type'</span>: <span class="s">'application/json'</span> },
+  body: JSON.stringify({ action: <span class="s">'set_pin'</span>, employee_id: 1, pin: <span class="s">'1234'</span> })
+}).then(r =&gt; r.json()).then(console.log)</pre>
+    </div>
+
+    <h3>Branding &amp; content <span class="time-pill">5 min</span></h3>
+    <div class="two-col">
+      <ul class="check-list">
+        <li><span class="box"></span><div class="body"><strong>Branding</strong> at <code>/admin/workforce/branding</code>: paste a logo URL, set primary color, mission statement, 3 core values. <span class="expected">Refresh, values persist.</span></div></li>
+        <li><span class="box"></span><div class="body"><strong>Video briefing</strong> at <code>/admin/workforce/briefings</code>: + New → Video → record 10s → wait for "Mux ready". Gate = Clock-in. <span class="expected">Shows Active (green dot).</span></div></li>
+      </ul>
+      <ul class="check-list">
+        <li><span class="box"></span><div class="body"><strong>Schedule</strong> at <code>/admin/workforce/schedules</code>: click today, add a shift starting 1h from now, ending 9h from now. <span class="expected">Shift renders on the grid.</span></div></li>
+        <li><span class="box"></span><div class="body"><strong>Paired device</strong>: open <code>/clock-in</code> on the iPad once; admin pairs it as <code>role=clock_terminal</code> at <code>/admin/devices</code>. <span class="expected">Pair banner disappears.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── TESTS ────────────────────────────────────────── -->
+  <section>
+    <div class="sec-head"><div class="sec-num">1</div><h2>The 11 tests</h2></div>
+    <p style="color:#5a6470;font-size:13px;margin-bottom:14px">Each card is independent — you can run them out of order, but the late-clock-in cascade (Tests 2 → 3) needs Test 1 first.</p>
+
+    <div class="tests">
+
+      <div class="test">
+        <div class="test-num">Test 1 · Kiosk happy path</div>
+        <h3>Clock in, on time</h3>
+        <p>PIN → briefing plays → Acknowledge → CLOCK IN.</p>
+        <div class="expected">Success screen: <em>"You're clocked in at HH:MM. Have a great day!"</em></div>
+        <div class="expected">DB: <code>clock_in</code> row with <code>is_late=false</code>, <code>briefing_completions.gate_context='clock_in'</code></div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Test 2 · Late clock-in</div>
+        <h3>20-minute lateness</h3>
+        <p>Edit shift so <code>start_time</code> = 20 min ago. Reset briefing (amber ↺). Re-do kiosk flow.</p>
+        <div class="expected">Success message: <em>"You're 20 minutes late today. Please be on time tomorrow."</em></div>
+        <div class="expected">DB: clock event has <code>is_late=true</code>, <code>tardy_minutes=20</code></div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Test 3 · 3 lates → coaching</div>
+        <h3>Auto-opened case</h3>
+        <p>Forge 2 prior lates with the SQL below, then redo Test 2.</p>
+        <div class="expected">Kiosk: <em>"…3 times in 30 days. Coaching case has been opened."</em></div>
+        <div class="expected"><code>/admin/workforce/cases</code> shows new coaching case</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Test 4 · Manager quick-log</div>
+        <h3>Kudos + Concern</h3>
+        <p>From <code>/admin/workforce/employees</code>, click + on the test row. Log "Praise / Reliable" then "Concern / Quality".</p>
+        <div class="expected">Recognition feed + cases page both updated</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Test 5 · Daily approval gate</div>
+        <h3>Block until yesterday's approved</h3>
+        <p>Forge yesterday's clock pair (SQL below). Try kiosk again.</p>
+        <div class="expected">Error: <em>"Approve yesterday's time before clocking in today."</em></div>
+        <div class="expected">Employee app at <code>/employee/clock</code> shows blue approval card. Approve → kiosk works.</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Test 6 · Dispute the day</div>
+        <h3>Employee push-back</h3>
+        <p>Same setup as Test 5, but pick "There's a problem". Admin resolves at <code>/admin/workforce/approvals</code> → Daily Disputes.</p>
+        <div class="expected">Dispute clears from both surfaces after admin resolves</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Test 7 · Briefing re-record</div>
+        <h3>Edit existing briefing</h3>
+        <p>Pencil-edit the video briefing, record a new clip, save. Reset completions, re-trigger kiosk.</p>
+        <div class="expected">New video plays</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Test 8 · Active/inactive toggle</div>
+        <h3>Gate suppression</h3>
+        <p>Toggle "Daily Equipment Checkout" to Inactive. Reset video briefing, re-pin.</p>
+        <div class="expected">Only the video briefing pops up, not the checklist</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Test 9 · Time off (single PTO)</div>
+        <h3>Request + approve + balance</h3>
+        <p>Employee submits a 2-day request from <code>/employee/time-off</code>. Admin approves.</p>
+        <div class="expected">PTO balance decreases by 16h (weekday × 8h). Withdraw refunds (capped).</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Test 10 · Dashboard branding</div>
+        <h3>Logo · tenure · live earnings</h3>
+        <p>Visit <code>/employee</code> as the test employee after clocking in.</p>
+        <div class="expected">Logo + tenant name in greeting; tenure pill ("2 years, 1 month at Cummin"); Earned Today &gt; $0; streak banner if 3+ on-time</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Test 11 · Mission &amp; values banner</div>
+        <h3>Culture surfacing</h3>
+        <p>Visit <code>/employee/briefings</code>.</p>
+        <div class="expected">Indigo banner with mission + 3 value tags; tooltip on hover</div>
+      </div>
+
+      <div class="test">
+        <div class="test-num">Bonus · Incentives</div>
+        <h3>Points earn + redeem</h3>
+        <p>Clock in on time, complete a briefing. Visit incentive ledger. Redeem the $25 gift card.</p>
+        <div class="expected">8 points credited (5 on-time + 3 briefing). Redemption appears in admin queue.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── SQL HELPERS ──────────────────────────────────── -->
+  <section>
+    <div class="sec-head"><div class="sec-num">2</div><h2>SQL helpers</h2></div>
+    <p>Replace <code>YOUR_TEST_ID</code> with the test employee's <code>workforce_employees.id</code>.</p>
+
+    <h3>Forge 2 prior late clock-ins (for Test 3)</h3>
+    <div class="copy-block">
+      <button onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText)">Copy</button>
+      <pre><span class="k">INSERT INTO</span> workforce_clock_events (
+  tenant_id, employee_id, event_type, event_time,
+  is_late, tardy_minutes, scheduled_start_at
+)
+<span class="k">SELECT</span>
+  (<span class="k">SELECT</span> id <span class="k">FROM</span> tenants <span class="k">WHERE</span> slug = <span class="s">'cummin'</span>),
+  YOUR_TEST_ID,
+  <span class="s">'clock_in'</span>,
+  now() - (i || <span class="s">' days'</span>)::interval,
+  true, 10,
+  now() - (i || <span class="s">' days'</span>)::interval
+<span class="k">FROM</span> generate_series(1, 2) <span class="k">AS</span> i;</pre>
+    </div>
+
+    <h3>Forge yesterday's clock pair (for Tests 5 + 6)</h3>
+    <div class="copy-block">
+      <button onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText)">Copy</button>
+      <pre><span class="k">INSERT INTO</span> workforce_clock_events (tenant_id, employee_id, event_type, event_time)
+<span class="k">VALUES</span>
+  ((<span class="k">SELECT</span> id <span class="k">FROM</span> tenants <span class="k">WHERE</span> slug=<span class="s">'cummin'</span>), YOUR_TEST_ID, <span class="s">'clock_in'</span>,
+    (now()::date - 1) + <span class="k">INTERVAL</span> <span class="s">'8 hours'</span>),
+  ((<span class="k">SELECT</span> id <span class="k">FROM</span> tenants <span class="k">WHERE</span> slug=<span class="s">'cummin'</span>), YOUR_TEST_ID, <span class="s">'clock_out'</span>,
+    (now()::date - 1) + <span class="k">INTERVAL</span> <span class="s">'17 hours'</span>);</pre>
+    </div>
+
+    <h3>Reset / cleanup after testing</h3>
+    <div class="copy-block">
+      <button onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText)">Copy</button>
+      <pre><span class="k">DELETE FROM</span> workforce_clock_events            <span class="k">WHERE</span> employee_id = YOUR_TEST_ID;
+<span class="k">DELETE FROM</span> workforce_briefing_completions    <span class="k">WHERE</span> employee_id = YOUR_TEST_ID;
+<span class="k">DELETE FROM</span> workforce_cases                   <span class="k">WHERE</span> employee_id = YOUR_TEST_ID <span class="k">AND</span> ai_generated = true;
+<span class="k">DELETE FROM</span> workforce_recognition             <span class="k">WHERE</span> to_employee_id = YOUR_TEST_ID <span class="k">AND</span> ai_generated = true;
+<span class="k">DELETE FROM</span> workforce_timesheet_entries       <span class="k">WHERE</span> employee_id = YOUR_TEST_ID;
+<span class="k">DELETE FROM</span> workforce_timesheets              <span class="k">WHERE</span> employee_id = YOUR_TEST_ID;
+<span class="k">DELETE FROM</span> workforce_time_off_requests       <span class="k">WHERE</span> employee_id = YOUR_TEST_ID;
+<span class="k">DELETE FROM</span> workforce_incentive_ledger        <span class="k">WHERE</span> employee_id = YOUR_TEST_ID;</pre>
+    </div>
+  </section>
+
+  <!-- ── CRONS ────────────────────────────────────────── -->
+  <section>
+    <div class="sec-head"><div class="sec-num">3</div><h2>Cron jobs (manual trigger)</h2></div>
+    <p>All workforce crons are scheduled in <code>vercel.json</code>. Trigger by hand to verify:</p>
+    <div class="copy-block">
+      <button onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText)">Copy</button>
+      <pre><span class="c"># Daily approval SMS reminders</span>
+curl -H <span class="s">"Authorization: Bearer $CRON_SECRET"</span> \
+  https://chief-analytics-officer.vercel.app/api/cron/daily-approvals
+
+<span class="c"># Behavior loop (no-show, perfect week/month, kudos, cases)</span>
+curl -H <span class="s">"Authorization: Bearer $CRON_SECRET"</span> \
+  https://chief-analytics-officer.vercel.app/api/cron/workforce-behavior
+
+<span class="c"># Weekday auto-fill from workforce_business_hours</span>
+curl -H <span class="s">"Authorization: Bearer $CRON_SECRET"</span> \
+  https://chief-analytics-officer.vercel.app/api/cron/auto-schedule
+
+<span class="c"># PTO anniversary cap reset</span>
+curl -H <span class="s">"Authorization: Bearer $CRON_SECRET"</span> \
+  https://chief-analytics-officer.vercel.app/api/cron/pto-anniversary-reset</pre>
+    </div>
+    <p style="margin-top:10px;font-size:13px;color:#5a6470">All four should return <code>{ ok: true, ... }</code> with per-tenant summaries.</p>
+  </section>
+
+  <!-- ── GOTCHAS ──────────────────────────────────────── -->
+  <section>
+    <div class="sec-head"><div class="sec-num">4</div><h2>Common gotchas</h2></div>
+    <div class="gotchas">
+      <div class="gotcha">
+        <div class="sym">"Mux credentials not configured"</div>
+        <div class="cause">Env vars missing.</div>
+        <div class="fix">Add <code>MUX_TOKEN_ID</code> + <code>MUX_TOKEN_SECRET</code> in Vercel · redeploy.</div>
+      </div>
+      <div class="gotcha">
+        <div class="sym">Briefing not popping up at all</div>
+        <div class="cause"><code>briefing_type='daily'</code> with no <code>scheduled_date</code>.</div>
+        <div class="fix">Change Schedule to <em>Recurring</em>.</div>
+      </div>
+      <div class="gotcha">
+        <div class="sym">"Approve yesterday's time" stuck</div>
+        <div class="cause">Approval made by a different account.</div>
+        <div class="fix">Log in as the right employee in the employee app.</div>
+      </div>
+      <div class="gotcha">
+        <div class="sym">Late warning never fires</div>
+        <div class="cause">No published schedule for that date.</div>
+        <div class="fix">Add a shift in <code>/admin/workforce/schedules</code>.</div>
+      </div>
+      <div class="gotcha">
+        <div class="sym">Connection error on clock-in</div>
+        <div class="cause">Migration 037 or 039 not applied.</div>
+        <div class="fix">Run the migrations.</div>
+      </div>
+      <div class="gotcha">
+        <div class="sym">iPad stuck on "Pair this device"</div>
+        <div class="cause">Stale cached <code>not_paired</code> response (iOS Safari PWA).</div>
+        <div class="fix">Hard-refresh; the fetch already sets <code>cache: 'no-store'</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── BIG CHECKLIST ────────────────────────────────── -->
+  <section>
+    <div class="sec-head"><div class="sec-num">5</div><h2>45-minute checklist</h2></div>
+    <p style="color:#5a6470;font-size:13px">Print this page (Ctrl+P) and tick the boxes as you go. Each row is a few minutes.</p>
+    <div class="two-col">
+      <ul class="check-list">
+        <li><span class="box"></span><div class="body">Migrations applied (037 → 053)</div></li>
+        <li><span class="box"></span><div class="body">Mux + Twilio + Cron env vars set</div></li>
+        <li><span class="box"></span><div class="body">Test employee created (PIN, hire date, pay rate, location)</div></li>
+        <li><span class="box"></span><div class="box"></span></li>
+        <li><span class="box"></span><div class="body">Branding configured (logo, mission, 3 values)</div></li>
+        <li><span class="box"></span><div class="body">Video briefing recorded + Active</div></li>
+        <li><span class="box"></span><div class="body">Today's schedule created</div></li>
+        <li><span class="box"></span><div class="body">iPad paired as <code>role='clock_terminal'</code></div></li>
+      </ul>
+      <ul class="check-list">
+        <li><span class="box"></span><div class="body">Test 1 — kiosk happy path</div></li>
+        <li><span class="box"></span><div class="body">Test 2 — late warning</div></li>
+        <li><span class="box"></span><div class="body">Test 3 — 3-late coaching case</div></li>
+        <li><span class="box"></span><div class="body">Test 4 — praise + concern logged</div></li>
+        <li><span class="box"></span><div class="body">Test 5 — daily approval gate</div></li>
+        <li><span class="box"></span><div class="body">Test 6 — dispute resolved</div></li>
+        <li><span class="box"></span><div class="body">Test 7 — briefing re-record</div></li>
+        <li><span class="box"></span><div class="body">Test 8 — active/inactive toggle</div></li>
+        <li><span class="box"></span><div class="body">Test 9 — time-off request + balance</div></li>
+        <li><span class="box"></span><div class="body">Test 10 — dashboard branding</div></li>
+        <li><span class="box"></span><div class="body">Test 11 — mission/values banner</div></li>
+        <li><span class="box"></span><div class="body">All 4 crons return <code>ok: true</code></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div><strong>Cummin Landscape Supply</strong> · Workforce Testing · v1.2</div>
+    <div class="doc-nav">
+      <a href="WORKFORCE_ONE_PAGER.html">One-Pager</a>
+      <a href="WORKFORCE_TESTING.html" aria-current="page">Testing Checklist</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kimberly Mill Company — Pitch Deck</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --navy: #0a1628;
+    --dark: #101d33;
+    --slate: #1e2d45;
+    --accent: #3b82f6;
+    --accent-light: #60a5fa;
+    --gold: #f59e0b;
+    --white: #f1f5f9;
+    --muted: #94a3b8;
+    --green: #22c55e;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .deck { height: 100vh; width: 100vw; position: relative; }
+
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 120px;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .slide.active { display: flex; opacity: 1; }
+
+  /* Slide counter */
+  .slide-counter {
+    position: fixed;
+    bottom: 30px;
+    right: 40px;
+    font-size: 14px;
+    color: var(--muted);
+    z-index: 100;
+    font-weight: 500;
+  }
+
+  /* Navigation hint */
+  .nav-hint {
+    position: fixed;
+    bottom: 30px;
+    left: 40px;
+    font-size: 13px;
+    color: var(--muted);
+    z-index: 100;
+    opacity: 0.5;
+  }
+
+  /* Progress bar */
+  .progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    transition: width 0.4s ease;
+    z-index: 100;
+  }
+
+  /* Typography */
+  h1 { font-size: 64px; font-weight: 800; line-height: 1.1; letter-spacing: -2px; margin-bottom: 24px; }
+  h2 { font-size: 48px; font-weight: 700; line-height: 1.15; letter-spacing: -1.5px; margin-bottom: 20px; }
+  h3 { font-size: 32px; font-weight: 600; line-height: 1.2; letter-spacing: -0.5px; margin-bottom: 16px; }
+  p { font-size: 22px; line-height: 1.6; color: var(--muted); max-width: 800px; }
+  .subtitle { font-size: 26px; color: var(--muted); font-weight: 400; margin-bottom: 32px; }
+  .label { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 3px; color: var(--accent); margin-bottom: 16px; }
+
+  /* Accent text */
+  .accent { color: var(--accent-light); }
+  .gold { color: var(--gold); }
+  .green { color: var(--green); }
+
+  /* Grid layouts */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 40px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: 40px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px; margin-top: 40px; }
+
+  /* Cards */
+  .card {
+    background: var(--dark);
+    border: 1px solid rgba(59,130,246,0.15);
+    border-radius: 16px;
+    padding: 36px;
+  }
+  .card h3 { font-size: 22px; margin-bottom: 12px; }
+  .card p { font-size: 17px; line-height: 1.5; }
+  .card .price { font-size: 28px; font-weight: 700; color: var(--gold); margin-top: 16px; }
+  .card .price span { font-size: 16px; font-weight: 400; color: var(--muted); }
+  .card .icon { font-size: 36px; margin-bottom: 16px; display: block; }
+
+  /* Stat blocks */
+  .stat { text-align: center; }
+  .stat .number { font-size: 56px; font-weight: 800; color: var(--accent-light); line-height: 1; }
+  .stat .unit { font-size: 18px; color: var(--muted); margin-top: 8px; }
+
+  /* Lists */
+  .feature-list { list-style: none; margin-top: 24px; }
+  .feature-list li {
+    font-size: 20px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .feature-list li:last-child { border-bottom: none; }
+  .check { color: var(--green); font-weight: 700; font-size: 20px; }
+
+  /* Table */
+  .deck-table { width: 100%; border-collapse: collapse; margin-top: 32px; }
+  .deck-table th {
+    text-align: left;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    border-bottom: 2px solid var(--slate);
+  }
+  .deck-table td {
+    padding: 16px 20px;
+    font-size: 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .deck-table tr:last-child td { border-bottom: none; }
+  .deck-table .highlight { color: var(--gold); font-weight: 600; }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+  }
+  .flow-step {
+    background: var(--dark);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 24px 28px;
+    text-align: center;
+    min-width: 160px;
+  }
+  .flow-step .step-num {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .flow-step .step-label { font-size: 18px; font-weight: 600; }
+  .flow-step .step-detail { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .flow-arrow { font-size: 24px; color: var(--muted); }
+
+  /* Comparison */
+  .vs-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 32px;
+    align-items: start;
+    margin-top: 40px;
+  }
+  .vs-col h3 { font-size: 24px; margin-bottom: 20px; }
+  .vs-divider {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--muted);
+    padding-top: 60px;
+  }
+  .pain-item, .solution-item {
+    font-size: 18px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .pain-item { color: #f87171; }
+  .solution-item { color: var(--green); }
+
+  /* Title slide special */
+  .slide-title {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--dark) 50%, var(--navy) 100%);
+  }
+  .slide-title h1 { font-size: 72px; letter-spacing: -3px; }
+  .slide-title .tagline {
+    font-size: 28px;
+    color: var(--muted);
+    font-weight: 300;
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+  }
+  .slide-title .divider {
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    border-radius: 2px;
+    margin: 32px 0;
+  }
+
+  /* Backgrounds */
+  .bg-gradient {
+    background: linear-gradient(160deg, var(--navy) 0%, #0f1f3d 100%);
+  }
+  .bg-dark { background: var(--dark); }
+  .bg-accent-subtle {
+    background: linear-gradient(160deg, var(--navy) 0%, #0d1a33 50%, #111827 100%);
+  }
+
+  /* CTA slide */
+  .cta-block {
+    background: linear-gradient(135deg, var(--slate), var(--dark));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 20px;
+    padding: 60px;
+    margin-top: 40px;
+    text-align: center;
+  }
+  .cta-block h3 { font-size: 36px; margin-bottom: 16px; }
+  .cta-block p { font-size: 20px; margin: 0 auto; }
+
+  /* Two-col layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  /* Tier highlight */
+  .tier-popular {
+    border-color: var(--gold) !important;
+    box-shadow: 0 0 40px rgba(245,158,11,0.1);
+    position: relative;
+  }
+  .tier-popular::before {
+    content: 'MOST POPULAR';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 4px 16px;
+    border-radius: 20px;
+  }
+
+  @media (max-width: 1200px) {
+    .slide { padding: 40px 60px; }
+    h1 { font-size: 48px; }
+    h2 { font-size: 36px; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck">
+  <div class="progress" id="progress"></div>
+
+  <!-- ==================== SLIDE 1: TITLE ==================== -->
+  <div class="slide slide-title active" data-slide="1">
+    <div class="label">Consulting &middot; Software &middot; Automation</div>
+    <h1>Kimberly Mill<br>Company</h1>
+    <div class="divider"></div>
+    <p class="tagline">AI-powered platforms that replace back-office chaos<br>for companies that move product.</p>
+  </div>
+
+  <!-- ==================== SLIDE 2: THE PROBLEM ==================== -->
+  <div class="slide bg-gradient" data-slide="2">
+    <div class="label">The Problem</div>
+    <h2>Small businesses are drowning<br>in <span class="accent">manual back-office work</span></h2>
+    <div class="grid-4" style="margin-top:48px;">
+      <div class="stat">
+        <div class="number">8-12</div>
+        <div class="unit">Software subscriptions<br>that don't talk to each other</div>
+      </div>
+      <div class="stat">
+        <div class="number">15+</div>
+        <div class="unit">Hours per week on<br>email, data entry, invoices</div>
+      </div>
+      <div class="stat">
+        <div class="number">$60K+</div>
+        <div class="unit">Annual cost of<br>back-office admin staff</div>
+      </div>
+      <div class="stat">
+        <div class="number">$0</div>
+        <div class="unit">Value from expensive<br>consultant slide decks</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 3: THE GAP ==================== -->
+  <div class="slide bg-accent-subtle" data-slide="3">
+    <div class="label">The Gap in the Market</div>
+    <h2>Nobody solves the whole problem</h2>
+    <div class="vs-row">
+      <div class="vs-col">
+        <h3 style="color: #f87171;">What Exists Today</h3>
+        <div class="pain-item">Consultants charge $200-400/hr and hand you a PDF</div>
+        <div class="pain-item">SaaS tools force you into their workflow</div>
+        <div class="pain-item">Dev shops build what you ask — but don't understand your business</div>
+        <div class="pain-item">You end up managing 10 tools, 3 logins, and a mess of spreadsheets</div>
+      </div>
+      <div class="vs-divider">vs.</div>
+      <div class="vs-col">
+        <h3 style="color: #22c55e;">What We Do</h3>
+        <div class="solution-item">We diagnose the problem AND build the fix</div>
+        <div class="solution-item">Your platform is built around your process, not ours</div>
+        <div class="solution-item">We know the industry — logistics, fulfillment, distribution</div>
+        <div class="solution-item">One platform. Your data. Your domain. AI that works for you.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 4: WHAT WE BUILD ==================== -->
+  <div class="slide bg-gradient" data-slide="4">
+    <div class="label">What We Build</div>
+    <h2>One platform that runs<br>your <span class="gold">entire back office</span></h2>
+    <p>Custom-built for your business. Connected to your data. Powered by AI.</p>
+    <div class="grid-3">
+      <div class="card">
+        <span class="icon">&#9993;</span>
+        <h3>Email Management</h3>
+        <p>AI reads, prioritizes, drafts replies, and flags urgent items across all your mailboxes.</p>
+      </div>
+      <div class="card">
+        <span class="icon">&#128666;</span>
+        <h3>Dispatch & Logistics</h3>
+        <p>Trip scheduling, driver assignment, load planning, route management, and delivery tracking.</p>
+      </div>
+      <div class="card">
+        <span class="icon">&#128203;</span>
+        <h3>Order to Delivery</h3>
+        <p>Sales order intake through loading, fulfillment, and delivery confirmation — all connected.</p>
+      </div>
+      <div class="card">
+        <span class="icon">&#128181;</span>
+        <h3>Bookkeeping & AP</h3>
+        <p>Vendor bill processing, PO matching, invoice reconciliation, and freight cost allocation.</p>
+      </div>
+      <div class="card">
+        <span class="icon">&#128722;</span>
+        <h3>Ecommerce</h3>
+        <p>Online ordering with customer accounts, pricing tiers, inventory sync, and delivery scheduling.</p>
+      </div>
+      <div class="card">
+        <span class="icon">&#129302;</span>
+        <h3>AI Command Center</h3>
+        <p>A dashboard and AI agent tailored to your business — ask questions, get answers, take action.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 5: HOW IT WORKS ==================== -->
+  <div class="slide bg-dark" data-slide="5">
+    <div class="label">How It Works</div>
+    <h2>From chaos to platform<br>in <span class="accent">4 weeks</span></h2>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="step-num">Week 1</div>
+        <div class="step-label">Discovery</div>
+        <div class="step-detail">Map your process<br>and pain points</div>
+      </div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step">
+        <div class="step-num">Week 2-3</div>
+        <div class="step-label">Build</div>
+        <div class="step-detail">Configure and deploy<br>your custom platform</div>
+      </div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step">
+        <div class="step-num">Week 4</div>
+        <div class="step-label">Launch</div>
+        <div class="step-detail">Review, train,<br>and go live</div>
+      </div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-step">
+        <div class="step-num">Ongoing</div>
+        <div class="step-label">Grow</div>
+        <div class="step-detail">Add modules as<br>your needs evolve</div>
+      </div>
+    </div>
+    <div style="margin-top:48px;">
+      <p>We don't hand you a requirements doc and disappear.<br>We build it, deploy it, and keep it running.</p>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 6: INDUSTRY EXPERTISE ==================== -->
+  <div class="slide bg-gradient" data-slide="6">
+    <div class="label">Industry Expertise</div>
+    <h2>Built for companies<br>that <span class="gold">move product</span></h2>
+    <div class="two-col" style="margin-top:40px;">
+      <div>
+        <ul class="feature-list">
+          <li><span class="check">&#10003;</span> Landscape supply &amp; building materials</li>
+          <li><span class="check">&#10003;</span> Aggregate &amp; bulk material distribution</li>
+          <li><span class="check">&#10003;</span> Regional freight &amp; delivery fleets</li>
+          <li><span class="check">&#10003;</span> Wholesale distribution</li>
+          <li><span class="check">&#10003;</span> Fulfillment &amp; warehouse operations</li>
+          <li><span class="check">&#10003;</span> Any SMB with trucks, inventory, and invoices</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card" style="background: var(--slate);">
+          <h3>We speak your language</h3>
+          <p style="font-size:16px; margin-top:12px;">Supersack vs. bulk. Single axle vs. tandem. Turnaround time. Landed cost per delivery. Freight allocation on vendor bills.</p>
+          <p style="font-size:16px; margin-top:16px;">We've built and run these systems for logistics operations. We're not learning on your dime.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 7: PRICING ==================== -->
+  <div class="slide bg-accent-subtle" data-slide="7">
+    <div class="label">Pricing</div>
+    <h2>Straightforward. No surprises.</h2>
+    <div class="grid-3" style="margin-top:36px;">
+      <div class="card">
+        <h3>Foundation</h3>
+        <p>Command Center + Email AI + Dashboard. The starting point for every client.</p>
+        <div class="price">$10,000 <span>one-time</span></div>
+        <div style="color: var(--muted); font-size:16px; margin-top:8px;">+ $400/mo maintenance</div>
+        <ul class="feature-list" style="margin-top:20px;">
+          <li style="font-size:16px;"><span class="check">&#10003;</span> Custom dashboard</li>
+          <li style="font-size:16px;"><span class="check">&#10003;</span> Email integration</li>
+          <li style="font-size:16px;"><span class="check">&#10003;</span> AI agent</li>
+          <li style="font-size:16px;"><span class="check">&#10003;</span> 1 data source</li>
+          <li style="font-size:16px;"><span class="check">&#10003;</span> Your domain</li>
+        </ul>
+      </div>
+      <div class="card tier-popular">
+        <h3>Operations</h3>
+        <p>Foundation + Dispatch or Bookkeeping. For companies ready to automate a core workflow.</p>
+        <div class="price">$20-25,000 <span>one-time</span></div>
+        <div style="color: var(--muted); font-size:16px; margin-top:8px;">+ $800/mo maintenance</div>
+        <ul class="feature-list" style="margin-top:20px;">
+          <li style="font-size:16px;"><span class="check">&#10003;</span> Everything in Foundation</li>
+          <li style="font-size:16px;"><span class="check">&#10003;</span> Dispatch & logistics</li>
+          <li style="font-size:16px;"><span class="check">&#10003;</span> OR bookkeeping/AP</li>
+          <li style="font-size:16px;"><span class="check">&#10003;</span> Multiple integrations</li>
+          <li style="font-size:16px;"><span class="check">&#10003;</span> Priority support</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Enterprise</h3>
+        <p>The full platform. Every module, fully connected. For companies going all-in.</p>
+        <div class="price">$50-75,000 <span>one-time</span></div>
+        <div style="color: var(--muted); font-size:16px; margin-top:8px;">+ $1,500-2,000/mo</div>
+        <ul class="feature-list" style="margin-top:20px;">
+          <li style="font-size:16px;"><span class="check">&#10003;</span> All modules</li>
+          <li style="font-size:16px;"><span class="check">&#10003;</span> Ecommerce storefront</li>
+          <li style="font-size:16px;"><span class="check">&#10003;</span> Full order-to-delivery</li>
+          <li style="font-size:16px;"><span class="check">&#10003;</span> Dedicated support</li>
+          <li style="font-size:16px;"><span class="check">&#10003;</span> Quarterly reviews</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 8: COST COMPARISON ==================== -->
+  <div class="slide bg-dark" data-slide="8">
+    <div class="label">The Math</div>
+    <h2>Less than the cost of <span class="accent">one hire</span></h2>
+    <table class="deck-table">
+      <thead>
+        <tr>
+          <th>Option</th>
+          <th>Year 1 Cost</th>
+          <th>Year 2 Cost</th>
+          <th>What You Get</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Back-office admin hire</td>
+          <td>$45,000 - $65,000</td>
+          <td>$45,000 - $65,000</td>
+          <td>One person. Calls in sick. Quits.</td>
+        </tr>
+        <tr>
+          <td>Consulting firm</td>
+          <td>$25,000 - $100,000</td>
+          <td>$25,000 - $100,000</td>
+          <td>Recommendations. You still build it.</td>
+        </tr>
+        <tr>
+          <td>8-12 SaaS subscriptions</td>
+          <td>$12,000 - $36,000</td>
+          <td>$12,000 - $36,000</td>
+          <td>Disconnected. Nobody integrates them.</td>
+        </tr>
+        <tr style="background: rgba(59,130,246,0.08);">
+          <td style="font-weight:600;">Kimberly Mill Company</td>
+          <td class="highlight">$14,800</td>
+          <td class="highlight">$4,800</td>
+          <td style="font-weight:500;">Custom platform. AI that works. Runs 24/7.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="margin-top:32px; font-size:18px;">Foundation tier: $10K build + $400/mo. Pays for itself within months.</p>
+  </div>
+
+  <!-- ==================== SLIDE 9: TECHNOLOGY ==================== -->
+  <div class="slide bg-gradient" data-slide="9">
+    <div class="label">Technology</div>
+    <h2>Modern stack.<br><span class="accent">Enterprise grade.</span> SMB price.</h2>
+    <div class="grid-2" style="margin-top:40px;">
+      <div>
+        <ul class="feature-list">
+          <li><span class="check">&#9672;</span> <strong>Your own platform</strong> — not a shared SaaS login</li>
+          <li><span class="check">&#9672;</span> <strong>Your own database</strong> — completely isolated data</li>
+          <li><span class="check">&#9672;</span> <strong>Your own domain</strong> — app.yourcompany.com</li>
+          <li><span class="check">&#9672;</span> <strong>AI agents</strong> — built on the latest models</li>
+          <li><span class="check">&#9672;</span> <strong>Role-based access</strong> — owner, manager, staff</li>
+          <li><span class="check">&#9672;</span> <strong>Scales automatically</strong> — no server management</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card" style="background:var(--slate);">
+          <h3>Data Isolation Guarantee</h3>
+          <p style="font-size:16px; margin-top:12px;">Every client runs on dedicated infrastructure. Your data never touches another company's system. Same isolation model used by banks and healthcare.</p>
+          <div style="margin-top:20px; padding:16px; background:var(--dark); border-radius:8px; font-family:monospace; font-size:14px; color:var(--accent-light);">
+            Your database &rarr; Your app &rarr; Your domain<br>
+            No shared tables. No shared servers.<br>
+            No crossover. Period.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 10: ABOUT ==================== -->
+  <div class="slide bg-accent-subtle" data-slide="10">
+    <div class="label">About Us</div>
+    <h2>We built this for ourselves first</h2>
+    <div class="two-col" style="margin-top:40px;">
+      <div>
+        <p style="font-size:20px; color:var(--white); line-height:1.7;">
+          Kimberly Mill Company was born from running a real logistics operation — managing trucks, processing vendor invoices, reconciling multi-PO shipments, and handling hundreds of emails a week.
+        </p>
+        <p style="font-size:20px; color:var(--white); line-height:1.7; margin-top:20px;">
+          We built the platform to solve our own problems. Now we bring that same system — and the hard-earned knowledge behind it — to other companies like ours.
+        </p>
+        <p style="font-size:20px; color:var(--muted); line-height:1.7; margin-top:20px;">
+          We're not a tech company that read about logistics. We're an operations company that learned to build technology.
+        </p>
+      </div>
+      <div>
+        <div class="card" style="background:var(--slate);">
+          <h3>What We've Solved</h3>
+          <ul class="feature-list">
+            <li style="font-size:16px;"><span class="check">&#10003;</span> Multi-PO invoice reconciliation</li>
+            <li style="font-size:16px;"><span class="check">&#10003;</span> Landed cost tracking per truck per delivery</li>
+            <li style="font-size:16px;"><span class="check">&#10003;</span> Freight cost allocation on vendor bills</li>
+            <li style="font-size:16px;"><span class="check">&#10003;</span> Email management across 4+ mailboxes</li>
+            <li style="font-size:16px;"><span class="check">&#10003;</span> Dispatch scheduling and load planning</li>
+            <li style="font-size:16px;"><span class="check">&#10003;</span> Role-based dashboards for owners and staff</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 11: CTA ==================== -->
+  <div class="slide slide-title" data-slide="11">
+    <div class="label">Next Step</div>
+    <h2>Let's look at your operation<br>and find the <span class="gold">quick wins</span></h2>
+    <div style="margin-top:40px;">
+      <div class="cta-block">
+        <h3>Free Discovery Session</h3>
+        <p>We'll map your current process, identify where you're losing time and money,<br>and show you exactly what your custom platform would look like.</p>
+        <p style="margin-top:24px; color:var(--white); font-weight:600; font-size:22px;">No slide decks. No fluff. Just a working plan.</p>
+      </div>
+    </div>
+    <div style="margin-top:48px;">
+      <p style="font-size:24px; color:var(--white); font-weight:500;">Kimberly Mill Company</p>
+      <p style="font-size:18px;">Consulting &middot; Software &middot; Automation</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Navigation & Counter -->
+<div class="slide-counter" id="counter">1 / 11</div>
+<div class="nav-hint">Arrow keys or click to navigate</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  let current = 0;
+
+  function showSlide(index) {
+    if (index < 0 || index >= slides.length) return;
+    slides[current].classList.remove('active');
+    current = index;
+    slides[current].classList.add('active');
+    counter.textContent = `${current + 1} / ${slides.length}`;
+    progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault();
+      showSlide(current + 1);
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      showSlide(current - 1);
+    }
+    if (e.key === 'Home') showSlide(0);
+    if (e.key === 'End') showSlide(slides.length - 1);
+  });
+
+  // Click navigation
+  document.addEventListener('click', (e) => {
+    const x = e.clientX / window.innerWidth;
+    if (x > 0.5) showSlide(current + 1);
+    else showSlide(current - 1);
+  });
+
+  // Touch navigation
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', (e) => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) showSlide(current + 1);
+      else showSlide(current - 1);
+    }
+  });
+
+  // Init
+  showSlide(0);
+</script>
+
+</body>
+</html>

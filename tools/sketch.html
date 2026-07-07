@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Sketch</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1a1a1a; color: #eee; font-family: system-ui, sans-serif; overflow: hidden; }
+  #toolbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 44px;
+    display: flex; align-items: center; gap: 10px; padding: 0 12px;
+    background: #222; border-bottom: 1px solid #333; z-index: 10;
+  }
+  #toolbar button, #toolbar label {
+    background: #2e2e2e; color: #eee; border: 1px solid #444;
+    padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 13px;
+  }
+  #toolbar button:hover { background: #3a3a3a; }
+  #toolbar button.active { background: #4a7; border-color: #6c9; color: #000; }
+  #toolbar input[type=range] { width: 110px; }
+  #toolbar input[type=color] { width: 32px; height: 28px; border: 1px solid #444; background: #2e2e2e; padding: 0; cursor: pointer; }
+  #toolbar .sep { width: 1px; height: 24px; background: #444; }
+  #toolbar .grow { flex: 1; }
+  #toolbar #status { font-size: 12px; color: #888; }
+  #board { position: fixed; top: 44px; left: 0; right: 0; bottom: 0; cursor: crosshair; background: #fff; }
+  #textInput {
+    position: fixed; display: none; z-index: 20;
+    background: rgba(255,255,255,0.95); color: #000;
+    border: 1px dashed #4a7; outline: none;
+    font-family: system-ui, sans-serif; padding: 2px 4px;
+    min-width: 40px;
+  }
+</style>
+</head>
+<body>
+  <div id="toolbar">
+    <button id="penBtn" class="active" title="Pen (P)">Pen</button>
+    <button id="eraserBtn" title="Eraser (E)">Eraser</button>
+    <button id="textBtn" title="Text (T)">Text</button>
+    <div class="sep"></div>
+    <input type="color" id="color" value="#000000" title="Color" />
+    <label>Size <input type="range" id="size" min="1" max="40" value="3" /></label>
+    <div class="sep"></div>
+    <button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
+    <button id="clearBtn" title="Clear">Clear</button>
+    <div class="sep"></div>
+    <button id="saveBtn" title="Save PNG (Ctrl+S)">Save PNG</button>
+    <div class="grow"></div>
+    <span id="status"></span>
+  </div>
+  <canvas id="board"></canvas>
+  <input id="textInput" type="text" />
+
+<script>
+(() => {
+  const canvas = document.getElementById('board');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const status = document.getElementById('status');
+
+  let tool = 'pen';
+  let color = '#000000';
+  let size = 3;
+  let drawing = false;
+  let last = null;
+  const undoStack = [];
+  const MAX_UNDO = 30;
+
+  function resize() {
+    // Preserve current drawing across resizes.
+    const prev = document.createElement('canvas');
+    prev.width = canvas.width || 1;
+    prev.height = canvas.height || 1;
+    if (canvas.width) prev.getContext('2d').drawImage(canvas, 0, 0);
+
+    const dpr = window.devicePixelRatio || 1;
+    const w = window.innerWidth;
+    const h = window.innerHeight - 44;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // White background.
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    // Restore previous drawing scaled to fit.
+    ctx.drawImage(prev, 0, 0, prev.width, prev.height, 0, 0, w, h);
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  }
+  window.addEventListener('resize', resize);
+
+  function snapshot() {
+    try {
+      undoStack.push(canvas.toDataURL('image/png'));
+      if (undoStack.length > MAX_UNDO) undoStack.shift();
+    } catch (e) { /* ignore */ }
+  }
+
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  function start(e) {
+    e.preventDefault();
+    if (tool === 'text') {
+      openTextInput(e.clientX, e.clientY);
+      return;
+    }
+    snapshot();
+    drawing = true;
+    last = pos(e);
+    // Dot on click without drag.
+    ctx.beginPath();
+    ctx.fillStyle = tool === 'eraser' ? '#ffffff' : color;
+    ctx.arc(last.x, last.y, size / 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Text input — appears at click position, commits to canvas on Enter or blur.
+  const textInput = document.getElementById('textInput');
+  let textCanvasPos = null;
+  function fontPx() { return Math.max(12, size * 4); }
+
+  function openTextInput(clientX, clientY) {
+    commitTextInput(); // commit any in-progress one first
+    const r = canvas.getBoundingClientRect();
+    textCanvasPos = { x: clientX - r.left, y: clientY - r.top };
+    textInput.value = '';
+    textInput.style.left = clientX + 'px';
+    textInput.style.top  = clientY + 'px';
+    textInput.style.fontSize = fontPx() + 'px';
+    textInput.style.color = color;
+    textInput.style.display = 'block';
+    setTimeout(() => textInput.focus(), 0);
+  }
+
+  function commitTextInput() {
+    if (textInput.style.display === 'none') return;
+    const txt = textInput.value;
+    textInput.style.display = 'none';
+    if (!txt || !textCanvasPos) { textCanvasPos = null; return; }
+    snapshot();
+    ctx.fillStyle = color;
+    ctx.font = fontPx() + 'px system-ui, sans-serif';
+    ctx.textBaseline = 'top';
+    // Account for input's own padding so text lands where the user clicked.
+    ctx.fillText(txt, textCanvasPos.x + 4, textCanvasPos.y + 2);
+    textCanvasPos = null;
+  }
+
+  textInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter')      { e.preventDefault(); commitTextInput(); }
+    else if (e.key === 'Escape'){ textInput.style.display = 'none'; textCanvasPos = null; }
+    e.stopPropagation(); // don't trigger global P/E/T shortcuts
+  });
+  textInput.addEventListener('blur', commitTextInput);
+
+  function move(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = pos(e);
+    ctx.strokeStyle = tool === 'eraser' ? '#ffffff' : color;
+    ctx.lineWidth = size;
+    ctx.beginPath();
+    ctx.moveTo(last.x, last.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    last = p;
+  }
+
+  function end(e) {
+    if (!drawing) return;
+    e && e.preventDefault();
+    drawing = false;
+    last = null;
+  }
+
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  canvas.addEventListener('mouseleave', end);
+
+  // Touch / pen support.
+  canvas.addEventListener('touchstart', e => start(e.touches[0]), { passive: false });
+  canvas.addEventListener('touchmove',  e => move(e.touches[0]),  { passive: false });
+  canvas.addEventListener('touchend',   end);
+
+  // Toolbar wiring.
+  const penBtn = document.getElementById('penBtn');
+  const eraserBtn = document.getElementById('eraserBtn');
+  const textBtn = document.getElementById('textBtn');
+  function setTool(t) {
+    if (t !== 'text') commitTextInput();
+    tool = t;
+    penBtn.classList.toggle('active', t === 'pen');
+    eraserBtn.classList.toggle('active', t === 'eraser');
+    textBtn.classList.toggle('active', t === 'text');
+    canvas.style.cursor = t === 'text' ? 'text' : 'crosshair';
+  }
+  penBtn.onclick = () => setTool('pen');
+  eraserBtn.onclick = () => setTool('eraser');
+  textBtn.onclick = () => setTool('text');
+
+  document.getElementById('color').oninput = e => { color = e.target.value; setTool('pen'); };
+  document.getElementById('size').oninput  = e => { size = +e.target.value; };
+
+  document.getElementById('clearBtn').onclick = () => {
+    snapshot();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  };
+
+  function undo() {
+    const data = undoStack.pop();
+    if (!data) return;
+    const img = new Image();
+    img.onload = () => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, parseFloat(canvas.style.width), parseFloat(canvas.style.height));
+    };
+    img.src = data;
+  }
+  document.getElementById('undoBtn').onclick = undo;
+
+  function save() {
+    const ts = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const name = `sketch-${ts.getFullYear()}${pad(ts.getMonth()+1)}${pad(ts.getDate())}-${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}.png`;
+    canvas.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+      status.textContent = 'Saved ' + name;
+      setTimeout(() => status.textContent = '', 3000);
+    }, 'image/png');
+  }
+  document.getElementById('saveBtn').onclick = save;
+
+  // Keyboard.
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
+    else if (e.key === 'p' || e.key === 'P') setTool('pen');
+    else if (e.key === 'e' || e.key === 'E') setTool('eraser');
+    else if (e.key === 't' || e.key === 'T') setTool('text');
+  });
+
+  resize();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"error":"polly_failed","name":"AccessDeniedException","message":"User: arn:aws:iam::637423412582:user/CLS_developer is not authorized to perform: polly:SynthesizeSpeech because no identity-based policy allows the polly:SynthesizeSpeech action","status":403}

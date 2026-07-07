@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s \"https://chief-analytics-officer.vercel.app/api/sync?action=delivery_tat&debug=true\")",
+      "Bash(curl -s https://chief-analytics-officer.vercel.app/api/*)",
+      "Read(//c/Users/justi/nextjs-boilerplate/**)",
+      "Bash(grep -n \"^CREATE TABLE IF NOT EXISTS orders\\\\|^CREATE TABLE IF NOT EXISTS customers\\\\|^CREATE TABLE IF NOT EXISTS products\" /c/Users/justi/nextjs-boilerplate/lib/db/migrations/*.sql)",
+      "Bash(rm bundle-employee.mjs)",
+      "Bash(grep \"^### \\\\`\" EMPLOYEE_BUNDLE.md)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\justi\\nextjs-boilerplate\\app\\admin\\deposit-batches",
+      "c:\\Users\\justi\\chief_analytics_officer\\app\\(dashboard)\\command-center"
+    ]
+  }
+}
