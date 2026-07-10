@@ -20,6 +20,9 @@ import { netsuitePost } from '@/lib/po-verification/netsuite-client';
 
 const BULK_CHUNK = 300;
 
+/** Function that posts a RESTlet body and returns the parsed JSON response — defaults to the shared env-var-configured client, but callers (e.g. the tenant sync-connector layer) can pass a tenant-scoped poster instead. */
+type Poster = (body: Record<string, unknown>) => Promise<unknown>;
+
 interface EligibleRow {
   id: number;
   entry_date: string;
@@ -211,7 +214,7 @@ async function persistPreconditionError(
 }
 
 /** Push a single approved entry. */
-export async function syncEntryToNetSuite(tenantId: string, entryId: number): Promise<SyncOutcome> {
+export async function syncEntryToNetSuite(tenantId: string, entryId: number, poster: Poster = netsuitePost): Promise<SyncOutcome> {
   const rows = await loadEligible(tenantId, [entryId]);
   if (rows.length === 0) {
     return { entry_id: entryId, ok: false, error: 'Entry not found or not admin-approved' };
@@ -224,7 +227,7 @@ export async function syncEntryToNetSuite(tenantId: string, entryId: number): Pr
   const results: Array<{ leg: Leg; result: NSCreateResult | { error: string } }> = [];
   for (const leg of plan) {
     try {
-      const res = (await netsuitePost({ action: 'create_time_entry', ...leg.payload })) as NSCreateResult;
+      const res = (await poster({ action: 'create_time_entry', ...leg.payload })) as NSCreateResult;
       results.push({ leg: leg.leg, result: res });
     } catch (err) {
       results.push({ leg: leg.leg, result: { error: err instanceof Error ? err.message : String(err) } });
@@ -237,6 +240,7 @@ export async function syncEntryToNetSuite(tenantId: string, entryId: number): Pr
 export async function syncEntriesToNetSuite(
   tenantId: string,
   entryIds: number[],
+  poster: Poster = netsuitePost,
 ): Promise<{ outcomes: SyncOutcome[]; ok_count: number; fail_count: number; skipped_count: number }> {
   const rows = await loadEligible(tenantId, entryIds);
   const rowsById = new Map(rows.map((r) => [r.id, r]));
@@ -266,7 +270,7 @@ export async function syncEntriesToNetSuite(
   for (let i = 0; i < allLegs.length; i += BULK_CHUNK) {
     const chunk = allLegs.slice(i, i + BULK_CHUNK);
     try {
-      const res = (await netsuitePost({
+      const res = (await poster({
         action: 'create_time_entries',
         entries: chunk.map((c) => c.payload),
       })) as NSBulkResponse;

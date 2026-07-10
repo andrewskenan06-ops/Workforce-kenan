@@ -163,6 +163,7 @@ export const INTEGRATIONS: IntegrationType[] = [
     description: 'NetSuite SuiteTalk / RESTlets (TBA auth).',
     fields: [
       { name: 'account_id', label: 'Account ID', type: 'text', secret: false, required: true, placeholder: '1234567_SB1' },
+      { name: 'restlet_url', label: 'RESTlet URL', type: 'url', secret: false, required: true, placeholder: 'https://1234567-sb1.restlets.api.netsuite.com/...' },
       { name: 'consumer_key', label: 'Consumer Key', type: 'password', secret: true, required: true },
       { name: 'consumer_secret', label: 'Consumer Secret', type: 'password', secret: true, required: true },
       { name: 'token_id', label: 'Token ID', type: 'password', secret: true, required: true },
@@ -195,7 +196,17 @@ export const INTEGRATIONS: IntegrationType[] = [
     ],
   },
 
-  // Custom
+  // Custom / generic
+  {
+    key: 'outbound_webhook',
+    label: 'Outbound Webhook',
+    category: 'custom',
+    description: 'Send payroll, employee, PTO, and timesheet data to your own system via an HTTP webhook — works with any ERP, spreadsheet backend, Zapier/Make, or custom receiver.',
+    fields: [
+      { name: 'webhook_url', label: 'Webhook URL', type: 'url', secret: false, required: true, placeholder: 'https://yourapp.example.com/webhooks/workforce' },
+      { name: 'signing_secret', label: 'Signing secret (for HMAC verification)', type: 'password', secret: true, required: true },
+    ],
+  },
   {
     key: 'custom',
     label: 'Custom key/value',

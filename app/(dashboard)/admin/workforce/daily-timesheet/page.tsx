@@ -518,19 +518,29 @@ export default function DailyTimesheetPage() {
     setBulkApprovingEmployeeId(null);
   }
 
-  // NetSuite sync — bulk push every admin-approved + not-yet-synced entry in
-  // the current range. The API does the eligibility query so the UI doesn't
-  // need to know which ids qualify.
+  // Sync — bulk push every admin-approved + not-yet-synced entry in the
+  // current range to whichever system the tenant has connected (NetSuite,
+  // a webhook, etc. — configured at /admin/integrations). The API does the
+  // eligibility query so the UI doesn't need to know which ids qualify.
+  const [syncConnector, setSyncConnector] = useState<{ key: string; label: string } | null>(null);
   const [nsSyncing, setNsSyncing] = useState(false);
   const [nsResult, setNsResult] = useState<{ ok: number; fail: number; skipped: number } | null>(null);
-  async function handleSyncToNetSuite() {
+
+  useEffect(() => {
+    fetch('/api/workforce/sync')
+      .then((res) => res.json())
+      .then((data) => setSyncConnector(data.connector ?? null))
+      .catch(() => setSyncConnector(null));
+  }, []);
+
+  async function handleSyncToConnector() {
     setNsSyncing(true);
     setNsResult(null);
     try {
-      const res = await fetch('/api/workforce/daily-timesheet', {
+      const res = await fetch('/api/workforce/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'sync_to_netsuite_bulk', start, end }),
+        body: JSON.stringify({ dataset: 'timesheets', start, end }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
@@ -591,7 +601,7 @@ export default function DailyTimesheetPage() {
           href="/admin/workforce/daily-timesheet/netsuite-history"
           className="px-3 py-2 text-sm text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 inline-flex items-center gap-2 shadow-sm"
         >
-          <Clock className="w-4 h-4" /> NetSuite history
+          <Clock className="w-4 h-4" /> Sync history
         </a>
       </div>
 
@@ -724,15 +734,26 @@ export default function DailyTimesheetPage() {
           >
             Export CSV
           </button>
-          <button
-            onClick={handleSyncToNetSuite}
-            disabled={nsSyncing}
-            className="text-xs font-medium px-3 py-1.5 rounded-lg bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
-            title="Push every admin-approved, not-yet-synced entry in this range to NetSuite as Time Bills"
-          >
-            {nsSyncing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Clock className="w-3.5 h-3.5" />}
-            Sync to NetSuite
-          </button>
+          {syncConnector ? (
+            <button
+              onClick={handleSyncToConnector}
+              disabled={nsSyncing}
+              className="text-xs font-medium px-3 py-1.5 rounded-lg bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
+              title={`Push every admin-approved, not-yet-synced entry in this range to ${syncConnector.label}`}
+            >
+              {nsSyncing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Clock className="w-3.5 h-3.5" />}
+              Sync to {syncConnector.label}
+            </button>
+          ) : (
+            <a
+              href="/admin/integrations"
+              className="text-xs font-medium px-3 py-1.5 rounded-lg border border-teal-200 text-teal-700 hover:bg-teal-50 inline-flex items-center gap-1.5"
+              title="Connect NetSuite, a webhook, or another system to enable syncing"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              Connect a system to sync
+            </a>
+          )}
         </div>
       </div>
       {nsResult && (

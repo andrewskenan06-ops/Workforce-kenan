@@ -50,7 +50,16 @@ function generateOAuthSignature(
   return crypto.createHmac('sha256', signingKey).update(signatureBaseString).digest('base64');
 }
 
-function generateOAuthHeader(method: string, fullUrl: string): string {
+export interface NetSuiteConnectionConfig {
+  restletUrl: string;
+  accountId: string;
+  consumerKey: string;
+  consumerSecret: string;
+  tokenId: string;
+  tokenSecret: string;
+}
+
+function generateOAuthHeader(method: string, fullUrl: string, config: NetSuiteConnectionConfig = NETSUITE_CONFIG): string {
   const urlObj = new URL(fullUrl);
   const baseUrl = `${urlObj.protocol}//${urlObj.host}${urlObj.pathname}`;
 
@@ -63,8 +72,8 @@ function generateOAuthHeader(method: string, fullUrl: string): string {
   const nonce = crypto.randomBytes(16).toString('hex');
 
   const oauthParams: Record<string, string> = {
-    oauth_consumer_key: NETSUITE_CONFIG.consumerKey,
-    oauth_token: NETSUITE_CONFIG.tokenId,
+    oauth_consumer_key: config.consumerKey,
+    oauth_token: config.tokenId,
     oauth_signature_method: 'HMAC-SHA256',
     oauth_timestamp: timestamp,
     oauth_nonce: nonce,
@@ -77,8 +86,8 @@ function generateOAuthHeader(method: string, fullUrl: string): string {
     method,
     baseUrl,
     allParams,
-    NETSUITE_CONFIG.consumerSecret,
-    NETSUITE_CONFIG.tokenSecret
+    config.consumerSecret,
+    config.tokenSecret
   );
 
   oauthParams.oauth_signature = signature;
@@ -87,7 +96,7 @@ function generateOAuthHeader(method: string, fullUrl: string): string {
     .map((key) => `${key}="${encodeURIComponent(oauthParams[key])}"`)
     .join(', ');
 
-  return `OAuth realm="${NETSUITE_CONFIG.accountId}", ${headerParams}`;
+  return `OAuth realm="${config.accountId}", ${headerParams}`;
 }
 
 // ============================================
@@ -126,8 +135,17 @@ async function netsuiteGet(action: string, params: Record<string, string> = {}):
 }
 
 export async function netsuitePost(body: Record<string, unknown>): Promise<unknown> {
-  const fullUrl = NETSUITE_CONFIG.restletUrl;
-  const authHeader = generateOAuthHeader('POST', fullUrl);
+  return netsuitePostAs(NETSUITE_CONFIG, body);
+}
+
+/**
+ * Same as netsuitePost but against an explicit connection config instead of
+ * the shared env-var config — used by the sync-connector layer so each
+ * tenant can push to their own NetSuite account.
+ */
+export async function netsuitePostAs(config: NetSuiteConnectionConfig, body: Record<string, unknown>): Promise<unknown> {
+  const fullUrl = config.restletUrl;
+  const authHeader = generateOAuthHeader('POST', fullUrl, config);
 
   const response = await fetch(fullUrl, {
     method: 'POST',

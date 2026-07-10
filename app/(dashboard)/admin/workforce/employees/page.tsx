@@ -261,6 +261,39 @@ export default function EmployeesPage() {
     return () => { cancelled = true; };
   }, []);
 
+  // Which system (if any) employee records sync to — set on /admin/integrations.
+  const [syncConnector, setSyncConnector] = useState<{ key: string; label: string } | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncResult, setSyncResult] = useState<{ ok: number; fail: number } | null>(null);
+
+  useEffect(() => {
+    fetch('/api/workforce/sync')
+      .then((res) => res.json())
+      .then((data) => setSyncConnector(data.connector ?? null))
+      .catch(() => setSyncConnector(null));
+  }, []);
+
+  async function handleSyncEmployees() {
+    setSyncing(true);
+    setSyncResult(null);
+    try {
+      const res = await fetch('/api/workforce/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataset: 'employees' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setSyncResult({ ok: data.ok_count ?? 0, fail: data.fail_count ?? 0 });
+      } else {
+        setError(data.error || 'Sync failed');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Sync failed');
+    }
+    setSyncing(false);
+  }
+
   /* ---- stats ---- */
 
   const stats = useMemo(() => {
@@ -511,13 +544,45 @@ export default function EmployeesPage() {
             Employee records for the active tenant.
           </p>
         </div>
-        <button
-          onClick={openCreate}
-          className="px-4 py-2.5 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 flex items-center gap-2 shadow-sm transition-colors"
-        >
-          <UserPlus className="w-4 h-4" /> Add Employee
-        </button>
+        <div className="flex items-center gap-2">
+          {syncConnector ? (
+            <button
+              onClick={handleSyncEmployees}
+              disabled={syncing}
+              className="px-3 py-2.5 text-sm text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 flex items-center gap-2 shadow-sm transition-colors disabled:opacity-50"
+              title={`Push employee records to ${syncConnector.label}`}
+            >
+              {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserCheck className="w-4 h-4" />}
+              Sync to {syncConnector.label}
+            </button>
+          ) : (
+            <a
+              href="/admin/integrations"
+              className="px-3 py-2.5 text-sm text-blue-700 border border-blue-200 rounded-xl hover:bg-blue-50 flex items-center gap-2 transition-colors"
+              title="Connect NetSuite, a webhook, or another system to enable syncing"
+            >
+              <UserCheck className="w-4 h-4" /> Connect a system to sync
+            </a>
+          )}
+          <button
+            onClick={openCreate}
+            className="px-4 py-2.5 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 flex items-center gap-2 shadow-sm transition-colors"
+          >
+            <UserPlus className="w-4 h-4" /> Add Employee
+          </button>
+        </div>
       </div>
+      {syncResult && (
+        <div className="text-xs bg-white border border-gray-200 rounded-xl px-4 py-2 flex items-center justify-between">
+          <span className="text-gray-700">
+            Synced <span className="font-semibold text-emerald-700">{syncResult.ok}</span>
+            {syncResult.fail > 0 && <> · <span className="font-semibold text-red-700">{syncResult.fail} failed</span></>}
+          </span>
+          <button onClick={() => setSyncResult(null)} className="text-gray-400 hover:text-gray-600">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Quick stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
